@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { differenceText, formatSum, quotientText, sumText } from "../src/display-sum.js";
+import { differenceText, formatSum, productText, quotientText, sumText } from "../src/display-sum.js";
 
 test("formatSum hides floating-point noise", () => {
   assert.equal(formatSum(0.1 + 0.2), "0.3");
@@ -140,4 +140,45 @@ test("quotientText asks for both numbers while an input is empty or not a number
   assert.equal(quotientText("abc", "3"), "");
   assert.equal(quotientText("2", "abc"), "");
   assert.equal(quotientText("Infinity", "3"), "");
+});
+
+test("productText multiplies the two inputs", () => {
+  assert.equal(productText("7", "3"), "21");
+  assert.equal(productText("3", "7"), "21");
+  assert.equal(productText("5", "0"), "0");
+});
+
+test("productText handles decimal and negative inputs", () => {
+  assert.equal(productText("2.5", "0.5"), "1.25");
+  assert.equal(productText("2.5", "-1"), "-2.5");
+  assert.equal(productText("-4", "-6"), "24");
+  assert.equal(productText(" 2 ", "3"), "6");
+});
+
+test("productText hides floating-point noise", () => {
+  assert.equal(productText("0.1", "0.2"), "0.02");
+  assert.equal(productText("0.1", "0.3"), "0.03");
+});
+
+test("productText writes large products as plain decimal numbers", () => {
+  assert.equal(productText("1e21", "1"), "1000000000000000000000");
+  assert.equal(productText("-1e21", "1"), "-1000000000000000000000");
+});
+
+test("productText keeps tiny products instead of rounding them down to zero", () => {
+  assert.equal(productText("0.0000000000001", "1"), "1e-13");
+});
+
+test("productText shows the hint when the product is too large", () => {
+  assert.equal(productText("1e308", "10"), "");
+  assert.equal(productText("-1e308", "10"), "");
+});
+
+test("productText asks for both numbers while an input is empty or not a number", () => {
+  assert.equal(productText("", ""), "");
+  assert.equal(productText("2", ""), "");
+  assert.equal(productText("", "3"), "");
+  assert.equal(productText("abc", "3"), "");
+  assert.equal(productText("2", "abc"), "");
+  assert.equal(productText("Infinity", "3"), "");
 });
