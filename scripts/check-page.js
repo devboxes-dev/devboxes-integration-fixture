@@ -33,8 +33,26 @@ try {
     console.log(`${left} + ${right} = ${expected}`);
   }
 
+  const swap = page.locator("#swap");
+  assert.equal(await swap.textContent(), "Swap");
+  await first.fill("2.5");
+  await second.fill("-1");
+  await swap.click();
+  assert.equal(await first.inputValue(), "-1", "swap moves the second number first");
+  assert.equal(await second.inputValue(), "2.5", "swap moves the first number second");
+  assert.equal(await sum.textContent(), "1.5", "the sum is still shown after swapping");
+  await swap.click();
+  assert.equal(await first.inputValue(), "2.5", "swapping again restores the order");
+  assert.equal(await second.inputValue(), "-1");
+  console.log("swap passed");
+
   await first.fill("");
   assert.match(await sum.textContent(), /Enter two numbers/);
+  await swap.click();
+  assert.equal(await first.inputValue(), "-1", "swap still works with a blank field");
+  assert.equal(await second.inputValue(), "");
+  assert.match(await sum.textContent(), /Enter two numbers/, "a blank field still shows the hint");
+
   assert.deepEqual(problems, [], "the page logged errors");
   console.log("Browser check passed.");
 } finally {
