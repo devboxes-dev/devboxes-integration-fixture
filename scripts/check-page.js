@@ -35,6 +35,16 @@ try {
 
   await first.fill("");
   assert.match(await sum.textContent(), /Enter two numbers/);
+
+  await first.fill("7");
+  await second.fill("8");
+  assert.equal(await sum.textContent(), "15");
+  await page.getByRole("button", { name: "Clear" }).click();
+  assert.equal(await first.inputValue(), "");
+  assert.equal(await second.inputValue(), "");
+  assert.match(await sum.textContent(), /Enter two numbers/);
+  console.log("Clear empties both inputs and the result.");
+
   assert.deepEqual(problems, [], "the page logged errors");
   console.log("Browser check passed.");
 } finally {
