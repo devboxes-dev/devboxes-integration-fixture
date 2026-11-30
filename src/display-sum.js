@@ -1,4 +1,4 @@
-import { subtract, sum } from "./sum.js";
+import { multiply, subtract, sum } from "./sum.js";
 
 /** Tells whether text holds a finite number the page can calculate with. */
 const isNumber = (text) => text !== "" && Number.isFinite(Number(text));
@@ -45,4 +45,18 @@ export const differenceText = (first, second) => {
     return "";
   }
   return formatSum(difference);
+};
+
+/** Multiplies the two numeric inputs as display text, or returns "" while an input is invalid or the product is too large. */
+export const productText = (first, second) => {
+  const left = String(first).trim();
+  const right = String(second).trim();
+  if (!isNumber(left) || !isNumber(right)) {
+    return "";
+  }
+  const product = multiply(left, right);
+  if (!Number.isFinite(product)) {
+    return "";
+  }
+  return formatSum(product);
 };

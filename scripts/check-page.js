@@ -99,6 +99,43 @@ try {
   assert.match(await difference.textContent(), /Enter two numbers/, "Clear resets the difference");
   console.log("Clear resets the difference.");
 
+  const product = page.locator("#product");
+  const multiply = page.locator("#multiply");
+  assert.equal(await multiply.textContent(), "Multiply");
+  for (const [left, right, expected] of [
+    ["7", "3", "21"],
+    ["3", "7", "21"],
+    ["2.5", "-1", "-2.5"],
+    ["0.1", "0.2", "0.02"],
+    ["-4", "-6", "24"],
+    ["0", "5", "0"],
+  ]) {
+    await first.fill(left);
+    await second.fill(right);
+    await multiply.click();
+    assert.equal(await product.textContent(), expected, `${left} x ${right}`);
+    console.log(`${left} x ${right} = ${expected}`);
+  }
+
+  await first.fill("7");
+  await second.fill("3");
+  await multiply.click();
+  assert.equal(await product.textContent(), "21");
+  assert.equal(await sum.textContent(), "10", "the sum is still shown after multiplying");
+  assert.match(await difference.textContent(), /Enter two numbers/, "multiplying leaves the difference alone");
+  console.log("Multiply shows the first number times the second.");
+
+  await first.fill("");
+  await multiply.click();
+  assert.match(await product.textContent(), /Enter two numbers/, "a blank field shows the hint");
+  await first.fill("7");
+  await second.fill("8");
+  await multiply.click();
+  assert.equal(await product.textContent(), "56");
+  await page.getByRole("button", { name: "Clear" }).click();
+  assert.match(await product.textContent(), /Enter two numbers/, "Clear resets the product");
+  console.log("Clear resets the product.");
+
   assert.deepEqual(problems, [], "the page logged errors");
   console.log("Browser check passed.");
 } finally {

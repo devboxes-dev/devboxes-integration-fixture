@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { subtract, sum } from "../src/sum.js";
+import { multiply, subtract, sum } from "../src/sum.js";
 
 test("sum adds two numbers", () => {
   assert.equal(sum(2, 3), 5);
@@ -36,4 +36,21 @@ test("subtract subtracts numbers supplied as text", () => {
 test("subtract subtracts mixed numbers and text", () => {
   assert.equal(subtract("2", 3), -1);
   assert.equal(subtract(2, "3"), -1);
+});
+
+test("multiply multiplies two numbers", () => {
+  assert.equal(multiply(7, 3), 21);
+  assert.equal(multiply(3, 7), 21);
+  assert.equal(multiply(5, 0), 0);
+});
+
+test("multiply multiplies numbers supplied as text", () => {
+  assert.equal(multiply("2.5", "0.5"), 1.25);
+  assert.equal(multiply(" 2 ", "3"), 6);
+  assert.equal(multiply("-4", "-6"), 24);
+});
+
+test("multiply multiplies mixed numbers and text", () => {
+  assert.equal(multiply("2", 3), 6);
+  assert.equal(multiply(2, "3"), 6);
 });
