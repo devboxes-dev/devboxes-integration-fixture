@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { differenceText, formatSum, sumText } from "../src/display-sum.js";
+import { differenceText, formatSum, quotientText, sumText } from "../src/display-sum.js";
 
 test("formatSum hides floating-point noise", () => {
   assert.equal(formatSum(0.1 + 0.2), "0.3");
@@ -97,4 +97,47 @@ test("differenceText asks for both numbers while an input is empty or not a numb
   assert.equal(differenceText("abc", "3"), "");
   assert.equal(differenceText("2", "abc"), "");
   assert.equal(differenceText("Infinity", "3"), "");
+});
+
+test("quotientText divides the first input by the second", () => {
+  assert.equal(quotientText("7", "2"), "3.5");
+  assert.equal(quotientText("1", "4"), "0.25");
+  assert.equal(quotientText("5", "5"), "1");
+  assert.equal(quotientText("0", "5"), "0");
+});
+
+test("quotientText handles decimal and negative inputs", () => {
+  assert.equal(quotientText("2.5", "0.5"), "5");
+  assert.equal(quotientText("-6", "3"), "-2");
+  assert.equal(quotientText("-6", "-3"), "2");
+  assert.equal(quotientText(" 2 ", "4"), "0.5");
+});
+
+test("quotientText hides floating-point noise", () => {
+  assert.equal(quotientText("0.3", "0.1"), "3");
+});
+
+test("quotientText writes large quotients as plain decimal numbers", () => {
+  assert.equal(quotientText("1e21", "1"), "1000000000000000000000");
+  assert.equal(quotientText("-1e21", "1"), "-1000000000000000000000");
+});
+
+test("quotientText keeps tiny quotients instead of rounding them down to zero", () => {
+  assert.equal(quotientText("0.0000000000001", "1"), "1e-13");
+});
+
+test("quotientText shows the hint when the quotient is not finite", () => {
+  assert.equal(quotientText("1", "0"), "");
+  assert.equal(quotientText("0", "0"), "");
+  assert.equal(quotientText("-1", "0"), "");
+  assert.equal(quotientText("1e308", "1e-308"), "");
+});
+
+test("quotientText asks for both numbers while an input is empty or not a number", () => {
+  assert.equal(quotientText("", ""), "");
+  assert.equal(quotientText("2", ""), "");
+  assert.equal(quotientText("", "3"), "");
+  assert.equal(quotientText("abc", "3"), "");
+  assert.equal(quotientText("2", "abc"), "");
+  assert.equal(quotientText("Infinity", "3"), "");
 });
