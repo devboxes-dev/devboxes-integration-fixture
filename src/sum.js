@@ -6,3 +6,6 @@ export const subtract = (a, b) => Number(a) - Number(b);
 
 /** Multiplies the first number by the second, converting numeric text such as "2" to a number. */
 export const multiply = (a, b) => Number(a) * Number(b);
+
+/** Divides the first number by the second, converting numeric text such as "2" to a number. */
+export const divide = (a, b) => Number(a) / Number(b);

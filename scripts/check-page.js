@@ -136,6 +136,49 @@ try {
   assert.match(await product.textContent(), /Enter two numbers/, "Clear resets the product");
   console.log("Clear resets the product.");
 
+  const quotient = page.locator("#quotient");
+  const divide = page.locator("#divide");
+  assert.equal(await divide.textContent(), "Divide");
+  for (const [left, right, expected] of [
+    ["7", "2", "3.5"],
+    ["1", "4", "0.25"],
+    ["2.5", "-1", "-2.5"],
+    ["0.3", "0.1", "3"],
+    ["-6", "-3", "2"],
+    ["0", "5", "0"],
+  ]) {
+    await first.fill(left);
+    await second.fill(right);
+    await divide.click();
+    assert.equal(await quotient.textContent(), expected, `${left} / ${right}`);
+    console.log(`${left} / ${right} = ${expected}`);
+  }
+
+  await first.fill("7");
+  await second.fill("0");
+  await divide.click();
+  assert.match(await quotient.textContent(), /Enter two numbers/, "dividing by zero shows the hint");
+  console.log("Dividing by zero shows the hint.");
+
+  await first.fill("7");
+  await second.fill("2");
+  await divide.click();
+  assert.equal(await quotient.textContent(), "3.5");
+  await swap.click();
+  await divide.click();
+  assert.equal(await quotient.textContent(), "0.2857142857142857", "swapping changes the quotient");
+  console.log("Divide shows the first number divided by the second.");
+
+  await first.fill("8");
+  assert.match(await quotient.textContent(), /Enter two numbers/, "editing a field resets the quotient");
+  await first.fill("7");
+  await second.fill("8");
+  await divide.click();
+  assert.equal(await quotient.textContent(), "0.875");
+  await page.getByRole("button", { name: "Clear" }).click();
+  assert.match(await quotient.textContent(), /Enter two numbers/, "Clear resets the quotient");
+  console.log("Clear resets the quotient.");
+
   assert.deepEqual(problems, [], "the page logged errors");
   console.log("Browser check passed.");
 } finally {
