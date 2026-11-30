@@ -56,12 +56,12 @@
       }
 
       button {
-        padding: 0.5rem 0.75rem;
+        padding: 0.5rem 0.9rem;
         border: 1px solid #9aa5b1;
         border-radius: 0.35rem;
         background: #ffffff;
+        color: inherit;
         font: inherit;
-        font-weight: 600;
         cursor: pointer;
       }
 
@@ -94,7 +94,8 @@
       <label for="second">Second number</label>
       <input id="second" type="number" step="any" autocomplete="off" />
       <div class="actions">
-        <button type="button" id="swap">Swap</button>
+        <button id="clear" type="button">Clear</button>
+        <button id="swap" type="button">Swap</button>
       </div>
       <p class="result">Sum: <output id="sum" for="first second">Enter two numbers to see their sum.</output></p>
     </main>
