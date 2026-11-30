@@ -1,9 +1,9 @@
-import { sum } from "./sum.js";
+import { subtract, sum } from "./sum.js";
 
-/** Tells whether text holds a finite number the page can add. */
+/** Tells whether text holds a finite number the page can calculate with. */
 const isNumber = (text) => text !== "" && Number.isFinite(Number(text));
 
-/** Formats a finite sum for display, hiding tiny floating-point noise without dropping real digits. */
+/** Formats a finite result for display, hiding tiny floating-point noise without dropping real digits. */
 export const formatSum = (value) => {
   if (!Number.isFinite(value)) {
     return "";
@@ -31,4 +31,18 @@ export const sumText = (first, second) => {
     return "";
   }
   return formatSum(total);
+};
+
+/** Subtracts the second numeric input from the first as display text, or returns "" while an input is invalid or the difference is too large. */
+export const differenceText = (first, second) => {
+  const left = String(first).trim();
+  const right = String(second).trim();
+  if (!isNumber(left) || !isNumber(right)) {
+    return "";
+  }
+  const difference = subtract(left, right);
+  if (!Number.isFinite(difference)) {
+    return "";
+  }
+  return formatSum(difference);
 };
