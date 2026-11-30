@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formatSum, sumText } from "../src/display-sum.js";
+import { differenceText, formatSum, sumText } from "../src/display-sum.js";
 
 test("formatSum hides floating-point noise", () => {
   assert.equal(formatSum(0.1 + 0.2), "0.3");
@@ -57,4 +57,44 @@ test("sumText asks for both numbers while an input is empty or not a number", ()
   assert.equal(sumText("abc", "3"), "");
   assert.equal(sumText("2", "abc"), "");
   assert.equal(sumText("Infinity", "3"), "");
+});
+
+test("differenceText subtracts the second input from the first", () => {
+  assert.equal(differenceText("7", "3"), "4");
+  assert.equal(differenceText("3", "7"), "-4");
+  assert.equal(differenceText("5", "5"), "0");
+});
+
+test("differenceText handles decimal and negative inputs", () => {
+  assert.equal(differenceText("2.5", "0.5"), "2");
+  assert.equal(differenceText("2.5", "-1"), "3.5");
+  assert.equal(differenceText("-4", "-6"), "2");
+  assert.equal(differenceText(" 2 ", "3"), "-1");
+});
+
+test("differenceText hides floating-point noise", () => {
+  assert.equal(differenceText("0.3", "0.1"), "0.2");
+});
+
+test("differenceText writes large differences as plain decimal numbers", () => {
+  assert.equal(differenceText("1e21", "0"), "1000000000000000000000");
+  assert.equal(differenceText("-1e21", "0"), "-1000000000000000000000");
+});
+
+test("differenceText keeps tiny differences instead of rounding them down to zero", () => {
+  assert.equal(differenceText("0.0000000000001", "0"), "1e-13");
+});
+
+test("differenceText shows the hint when the difference is too large", () => {
+  assert.equal(differenceText("1e308", "-1e308"), "");
+  assert.equal(differenceText("-1e308", "1e308"), "");
+});
+
+test("differenceText asks for both numbers while an input is empty or not a number", () => {
+  assert.equal(differenceText("", ""), "");
+  assert.equal(differenceText("2", ""), "");
+  assert.equal(differenceText("", "3"), "");
+  assert.equal(differenceText("abc", "3"), "");
+  assert.equal(differenceText("2", "abc"), "");
+  assert.equal(differenceText("Infinity", "3"), "");
 });

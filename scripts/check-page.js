@@ -62,6 +62,43 @@ try {
   assert.match(await sum.textContent(), /Enter two numbers/);
   console.log("Clear empties both inputs and the result.");
 
+  const difference = page.locator("#difference");
+  const subtract = page.locator("#subtract");
+  assert.equal(await subtract.textContent(), "Subtract");
+  for (const [left, right, expected] of [
+    ["7", "3", "4"],
+    ["3", "7", "-4"],
+    ["2.5", "-1", "3.5"],
+    ["0.3", "0.1", "0.2"],
+    ["-4", "-6", "2"],
+  ]) {
+    await first.fill(left);
+    await second.fill(right);
+    await subtract.click();
+    assert.equal(await difference.textContent(), expected, `${left} - ${right}`);
+    console.log(`${left} - ${right} = ${expected}`);
+  }
+
+  await first.fill("7");
+  await second.fill("3");
+  await subtract.click();
+  assert.equal(await difference.textContent(), "4");
+  await swap.click();
+  await subtract.click();
+  assert.equal(await difference.textContent(), "-4", "swapping changes the sign of the difference");
+  console.log("Subtract shows the first number minus the second.");
+
+  await first.fill("");
+  await subtract.click();
+  assert.match(await difference.textContent(), /Enter two numbers/, "a blank field shows the hint");
+  await first.fill("7");
+  await second.fill("8");
+  await subtract.click();
+  assert.equal(await difference.textContent(), "-1");
+  await page.getByRole("button", { name: "Clear" }).click();
+  assert.match(await difference.textContent(), /Enter two numbers/, "Clear resets the difference");
+  console.log("Clear resets the difference.");
+
   assert.deepEqual(problems, [], "the page logged errors");
   console.log("Browser check passed.");
 } finally {

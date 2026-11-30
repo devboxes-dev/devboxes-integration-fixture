@@ -1,15 +1,26 @@
-import { sumText } from "./src/display-sum.js";
+import { differenceText, sumText } from "./src/display-sum.js";
 
 const first = document.querySelector("#first");
 const second = document.querySelector("#second");
 const result = document.querySelector("#sum");
+const difference = document.querySelector("#difference");
 const swap = document.querySelector("#swap");
+const subtract = document.querySelector("#subtract");
 const clearButton = document.querySelector("#clear");
 
-/** Shows the sum of both inputs, or a hint while they are incomplete. */
+const differenceHint = "Enter two numbers to see their difference.";
+
+/** Shows the sum of both inputs, or a hint while they are incomplete, and clears an old difference. */
 const updateSum = () => {
   const total = sumText(first.value, second.value);
   result.textContent = total === "" ? "Enter two numbers to see their sum." : total;
+  difference.textContent = differenceHint;
+};
+
+/** Shows the first input minus the second, or a hint while they are incomplete. */
+const showDifference = () => {
+  const value = differenceText(first.value, second.value);
+  difference.textContent = value === "" ? differenceHint : value;
 };
 
 /** Exchanges the text in both inputs, then shows the sum of the new order. */
@@ -20,7 +31,7 @@ const swapNumbers = () => {
   updateSum();
 };
 
-/** Empties both inputs and the result, showing the hint again. */
+/** Empties both inputs and the results, showing the hints again. */
 const clearSum = () => {
   first.value = "";
   second.value = "";
@@ -30,5 +41,6 @@ const clearSum = () => {
 first.addEventListener("input", updateSum);
 second.addEventListener("input", updateSum);
 swap.addEventListener("click", swapNumbers);
+subtract.addEventListener("click", showDifference);
 clearButton.addEventListener("click", clearSum);
 updateSum();
