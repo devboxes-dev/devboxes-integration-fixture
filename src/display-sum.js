@@ -1,4 +1,4 @@
-import { divide, multiply, subtract, sum } from "./sum.js";
+import { divide, multiply, power, subtract, sum } from "./sum.js";
 
 /** Tells whether text holds a finite number the page can calculate with. */
 const isNumber = (text) => text !== "" && Number.isFinite(Number(text));
@@ -73,4 +73,18 @@ export const quotientText = (first, second) => {
     return "";
   }
   return formatSum(quotient);
+};
+
+/** Raises the first numeric input to the power of the second as display text, or returns "" while the power is undefined, an input is invalid or the power is too large. */
+export const powerText = (first, second) => {
+  const left = String(first).trim();
+  const right = String(second).trim();
+  if (!isNumber(left) || !isNumber(right)) {
+    return "";
+  }
+  const value = power(left, right);
+  if (!Number.isFinite(value)) {
+    return "";
+  }
+  return formatSum(value);
 };

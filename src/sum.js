@@ -9,3 +9,6 @@ export const multiply = (a, b) => Number(a) * Number(b);
 
 /** Divides the first number by the second, converting numeric text such as "2" to a number. */
 export const divide = (a, b) => Number(a) / Number(b);
+
+/** Raises the first number to the power of the second, converting numeric text such as "2" to a number. */
+export const power = (a, b) => Number(a) ** Number(b);
