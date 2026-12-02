@@ -225,6 +225,48 @@ try {
   assert.match(await remainder.textContent(), /Enter two numbers/, "Clear resets the remainder");
   console.log("Clear resets the remainder.");
 
+  const powerResult = page.locator("#power-result");
+  const power = page.locator("#power");
+  assert.equal(await power.textContent(), "Power");
+  for (const [left, right, expected] of [
+    ["2", "3", "8"],
+    ["2.5", "2", "6.25"],
+    ["5", "0", "1"],
+    ["2", "-1", "0.5"],
+    ["-2", "3", "-8"],
+    ["-2", "2", "4"],
+    ["0", "5", "0"],
+    ["0", "0", "1"],
+    ["1.1", "2", "1.21"],
+  ]) {
+    await first.fill(left);
+    await second.fill(right);
+    await power.click();
+    assert.equal(await powerResult.textContent(), expected, `${left} ^ ${right}`);
+    console.log(`${left} ^ ${right} = ${expected}`);
+  }
+
+  await first.fill("2");
+  await second.fill("3");
+  await power.click();
+  assert.equal(await powerResult.textContent(), "8");
+  await swap.click();
+  await power.click();
+  assert.equal(await powerResult.textContent(), "9", "swapping changes the power");
+  console.log("Power shows the first number raised to the second.");
+
+  await first.fill("");
+  await power.click();
+  assert.match(await powerResult.textContent(), /Enter two numbers/, "a blank field shows the hint");
+  await first.fill("8");
+  await second.fill("2");
+  assert.match(await powerResult.textContent(), /Enter two numbers/, "editing a field resets the power");
+  await power.click();
+  assert.equal(await powerResult.textContent(), "64");
+  await page.getByRole("button", { name: "Clear" }).click();
+  assert.match(await powerResult.textContent(), /Enter two numbers/, "Clear resets the power");
+  console.log("Clear resets the power.");
+
   assert.deepEqual(problems, [], "the page logged errors");
   console.log("Browser check passed.");
 } finally {

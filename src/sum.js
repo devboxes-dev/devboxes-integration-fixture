@@ -12,3 +12,6 @@ export const divide = (a, b) => Number(a) / Number(b);
 
 /** Finds the remainder of the first number divided by the second, converting numeric text such as "2" to a number. */
 export const modulo = (a, b) => Number(a) % Number(b);
+
+/** Raises the first number to the power of the second, converting numeric text such as "2" to a number. */
+export const power = (a, b) => Number(a) ** Number(b);

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { differenceText, formatSum, productText, quotientText, remainderText, sumText } from "../src/display-sum.js";
+import { differenceText, formatSum, powerText, productText, quotientText, remainderText, sumText } from "../src/display-sum.js";
 
 test("formatSum hides floating-point noise", () => {
   assert.equal(formatSum(0.1 + 0.2), "0.3");
@@ -223,4 +223,48 @@ test("remainderText asks for both numbers while an input is empty or not a numbe
   assert.equal(remainderText("abc", "3"), "");
   assert.equal(remainderText("2", "abc"), "");
   assert.equal(remainderText("Infinity", "3"), "");
+});
+
+test("powerText raises the first input to the second", () => {
+  assert.equal(powerText("2", "3"), "8");
+  assert.equal(powerText("2.5", "2"), "6.25");
+  assert.equal(powerText("5", "0"), "1");
+  assert.equal(powerText("2", "-1"), "0.5");
+  assert.equal(powerText("0", "5"), "0");
+  assert.equal(powerText("0", "0"), "1");
+  assert.equal(powerText(" 0 ", "0"), "1");
+});
+
+test("powerText handles decimal and negative inputs", () => {
+  assert.equal(powerText("-2", "3"), "-8");
+  assert.equal(powerText("-2", "2"), "4");
+  assert.equal(powerText(" 2 ", "3"), "8");
+});
+
+test("powerText hides floating-point noise", () => {
+  assert.equal(powerText("1.1", "2"), "1.21");
+});
+
+test("powerText writes large powers as plain decimal numbers", () => {
+  assert.equal(powerText("1e21", "1"), "1000000000000000000000");
+  assert.equal(powerText("10", "21"), "1000000000000000000000");
+});
+
+test("powerText keeps tiny powers instead of rounding them down to zero", () => {
+  assert.equal(powerText("10", "-13"), "1e-13");
+});
+
+test("powerText shows the hint when the power is undefined or too large", () => {
+  assert.equal(powerText("0", "-1"), "");
+  assert.equal(powerText("-4", "0.5"), "");
+  assert.equal(powerText("1e308", "2"), "");
+});
+
+test("powerText asks for both numbers while an input is empty or not a number", () => {
+  assert.equal(powerText("", ""), "");
+  assert.equal(powerText("2", ""), "");
+  assert.equal(powerText("", "3"), "");
+  assert.equal(powerText("abc", "3"), "");
+  assert.equal(powerText("2", "abc"), "");
+  assert.equal(powerText("Infinity", "3"), "");
 });

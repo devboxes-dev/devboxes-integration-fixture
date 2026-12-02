@@ -1,4 +1,4 @@
-import { differenceText, productText, quotientText, remainderText, sumText } from "./src/display-sum.js";
+import { differenceText, powerText, productText, quotientText, remainderText, sumText } from "./src/display-sum.js";
 
 const first = document.querySelector("#first");
 const second = document.querySelector("#second");
@@ -7,19 +7,22 @@ const difference = document.querySelector("#difference");
 const product = document.querySelector("#product");
 const quotient = document.querySelector("#quotient");
 const remainder = document.querySelector("#remainder");
+const powerResult = document.querySelector("#power-result");
 const swap = document.querySelector("#swap");
 const subtract = document.querySelector("#subtract");
 const multiply = document.querySelector("#multiply");
 const divide = document.querySelector("#divide");
 const modulo = document.querySelector("#modulo");
+const power = document.querySelector("#power");
 const clearButton = document.querySelector("#clear");
 
 const differenceHint = "Enter two numbers to see their difference.";
 const productHint = "Enter two numbers to see their product.";
 const quotientHint = "Enter two numbers to see their quotient.";
 const remainderHint = "Enter two numbers to see their remainder.";
+const powerHint = "Enter two numbers to see their power.";
 
-/** Shows the sum of both inputs, or a hint while they are incomplete, and clears an old difference, product, quotient and remainder. */
+/** Shows the sum of both inputs, or a hint while they are incomplete, and clears an old difference, product, quotient, remainder and power. */
 const updateSum = () => {
   const total = sumText(first.value, second.value);
   result.textContent = total === "" ? "Enter two numbers to see their sum." : total;
@@ -27,6 +30,7 @@ const updateSum = () => {
   product.textContent = productHint;
   quotient.textContent = quotientHint;
   remainder.textContent = remainderHint;
+  powerResult.textContent = powerHint;
 };
 
 /** Shows the first input minus the second, or a hint while they are incomplete. */
@@ -53,6 +57,12 @@ const showRemainder = () => {
   remainder.textContent = value === "" ? remainderHint : value;
 };
 
+/** Shows the first input raised to the power of the second, or a hint while they are incomplete or the power is undefined. */
+const showPower = () => {
+  const value = powerText(first.value, second.value);
+  powerResult.textContent = value === "" ? powerHint : value;
+};
+
 /** Exchanges the text in both inputs, then shows the sum of the new order. */
 const swapNumbers = () => {
   const firstValue = first.value;
@@ -75,5 +85,6 @@ subtract.addEventListener("click", showDifference);
 multiply.addEventListener("click", showProduct);
 divide.addEventListener("click", showQuotient);
 modulo.addEventListener("click", showRemainder);
+power.addEventListener("click", showPower);
 clearButton.addEventListener("click", clearSum);
 updateSum();
