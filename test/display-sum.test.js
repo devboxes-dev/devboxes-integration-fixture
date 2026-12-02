@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { differenceText, formatSum, productText, quotientText, sumText } from "../src/display-sum.js";
+import { differenceText, formatSum, productText, quotientText, remainderText, sumText } from "../src/display-sum.js";
 
 test("formatSum hides floating-point noise", () => {
   assert.equal(formatSum(0.1 + 0.2), "0.3");
@@ -181,4 +181,46 @@ test("productText asks for both numbers while an input is empty or not a number"
   assert.equal(productText("abc", "3"), "");
   assert.equal(productText("2", "abc"), "");
   assert.equal(productText("Infinity", "3"), "");
+});
+
+test("remainderText finds the remainder of the first input divided by the second", () => {
+  assert.equal(remainderText("7", "3"), "1");
+  assert.equal(remainderText("10", "5"), "0");
+  assert.equal(remainderText("3", "7"), "3");
+});
+
+test("remainderText handles decimal and negative inputs", () => {
+  assert.equal(remainderText("7.5", "2"), "1.5");
+  assert.equal(remainderText("-7", "3"), "-1");
+  assert.equal(remainderText("7", "-3"), "1");
+  assert.equal(remainderText("-7", "-3"), "-1");
+  assert.equal(remainderText(" 2 ", "3"), "2");
+});
+
+test("remainderText hides floating-point noise", () => {
+  assert.equal(remainderText("0.3", "0.2"), "0.1");
+});
+
+test("remainderText writes large remainders as plain decimal numbers", () => {
+  assert.equal(remainderText("1e21", "1e21"), "0");
+  assert.equal(remainderText("1e21", "3"), "1");
+});
+
+test("remainderText keeps tiny remainders instead of rounding them down to zero", () => {
+  assert.equal(remainderText("0.0000000000001", "1"), "1e-13");
+});
+
+test("remainderText shows the hint when dividing by zero", () => {
+  assert.equal(remainderText("7", "0"), "");
+  assert.equal(remainderText("0", "0"), "");
+  assert.equal(remainderText("-7", "-0"), "");
+});
+
+test("remainderText asks for both numbers while an input is empty or not a number", () => {
+  assert.equal(remainderText("", ""), "");
+  assert.equal(remainderText("2", ""), "");
+  assert.equal(remainderText("", "3"), "");
+  assert.equal(remainderText("abc", "3"), "");
+  assert.equal(remainderText("2", "abc"), "");
+  assert.equal(remainderText("Infinity", "3"), "");
 });

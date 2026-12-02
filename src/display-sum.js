@@ -1,4 +1,4 @@
-import { divide, multiply, subtract, sum } from "./sum.js";
+import { divide, modulo, multiply, subtract, sum } from "./sum.js";
 
 /** Tells whether text holds a finite number the page can calculate with. */
 const isNumber = (text) => text !== "" && Number.isFinite(Number(text));
@@ -73,4 +73,18 @@ export const quotientText = (first, second) => {
     return "";
   }
   return formatSum(quotient);
+};
+
+/** Finds the remainder of the first numeric input divided by the second as display text, or returns "" while an input is invalid or the remainder is not finite. */
+export const remainderText = (first, second) => {
+  const left = String(first).trim();
+  const right = String(second).trim();
+  if (!isNumber(left) || !isNumber(right)) {
+    return "";
+  }
+  const remainder = modulo(left, right);
+  if (!Number.isFinite(remainder)) {
+    return "";
+  }
+  return formatSum(remainder);
 };
