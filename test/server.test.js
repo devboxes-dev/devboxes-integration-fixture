@@ -24,9 +24,11 @@ test("serves the sum page with two number inputs", async () => {
     assert.match(html, /<button id="subtract" type="button">Subtract<\/button>/);
     assert.match(html, /<button id="multiply" type="button">Multiply<\/button>/);
     assert.match(html, /<button id="divide" type="button">Divide<\/button>/);
+    assert.match(html, /<button id="power" type="button">Power<\/button>/);
     assert.match(html, /id="difference"/);
     assert.match(html, /id="product"/);
     assert.match(html, /id="quotient"/);
+    assert.match(html, /id="power-result"/);
     assert.match(html, /src="\/app\.js"/);
   } finally {
     await close();

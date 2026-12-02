@@ -27,7 +27,7 @@ npm start        # prints http://localhost:3000
 
 Open the printed URL, such as `http://localhost:3000`, in a browser — the page works in any modern browser.
 
-Type a number into each field and the sum appears below them as you type. Decimals and negative numbers work, such as `2.5` and `-1`. Select Clear to empty both fields and the sum, or Swap to exchange the two numbers. Select Subtract to see the first number minus the second, Multiply to see the first number times the second, or Divide to see the first number divided by the second. Set `PORT` to use another port, such as `PORT=8080 npm start`.
+Type a number into each field and the sum appears below them as you type. Decimals and negative numbers work, such as `2.5` and `-1`. Select Clear to empty both fields and the sum, or Swap to exchange the two numbers. Select Subtract to see the first number minus the second, Multiply to see the first number times the second, Divide to see the first number divided by the second, or Power to see the first number raised to the power of the second. Set `PORT` to use another port, such as `PORT=8080 npm start`.
 
 ## Tests and lint
 
@@ -42,4 +42,4 @@ npx playwright install --with-deps chromium   # once; needs root or sudo on Linu
 npm run check:browser
 ```
 
-It starts the page, types several pairs of numbers into the fields, and checks the sum, difference, product and quotient shown for each. On Linux, `--with-deps` also installs the system libraries the browser needs. If you cannot install them that way, install them yourself or set `PLAYWRIGHT_CHROMIUM_PATH` to use a Chromium binary that Playwright did not download.
+It starts the page, types several pairs of numbers into the fields, and checks the sum, difference, product, quotient and power shown for each. On Linux, `--with-deps` also installs the system libraries the browser needs. If you cannot install them that way, install them yourself or set `PLAYWRIGHT_CHROMIUM_PATH` to use a Chromium binary that Playwright did not download.
