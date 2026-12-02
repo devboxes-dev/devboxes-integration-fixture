@@ -189,6 +189,8 @@ test("powerText raises the first input to the second", () => {
   assert.equal(powerText("5", "0"), "1");
   assert.equal(powerText("2", "-1"), "0.5");
   assert.equal(powerText("0", "5"), "0");
+  assert.equal(powerText("0", "0"), "1");
+  assert.equal(powerText(" 0 ", "0"), "1");
 });
 
 test("powerText handles decimal and negative inputs", () => {
@@ -211,7 +213,6 @@ test("powerText keeps tiny powers instead of rounding them down to zero", () => 
 });
 
 test("powerText shows the hint when the power is undefined or too large", () => {
-  assert.equal(powerText("0", "0"), "");
   assert.equal(powerText("0", "-1"), "");
   assert.equal(powerText("-4", "0.5"), "");
   assert.equal(powerText("1e308", "2"), "");

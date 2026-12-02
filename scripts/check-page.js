@@ -190,6 +190,7 @@ try {
     ["-2", "3", "-8"],
     ["-2", "2", "4"],
     ["0", "5", "0"],
+    ["0", "0", "1"],
     ["1.1", "2", "1.21"],
   ]) {
     await first.fill(left);
@@ -211,10 +212,6 @@ try {
   await first.fill("");
   await power.click();
   assert.match(await powerResult.textContent(), /Enter two numbers/, "a blank field shows the hint");
-  await first.fill("0");
-  await second.fill("0");
-  await power.click();
-  assert.match(await powerResult.textContent(), /Enter two numbers/, "zero to the zero power shows the hint");
   await first.fill("8");
   await second.fill("2");
   assert.match(await powerResult.textContent(), /Enter two numbers/, "editing a field resets the power");

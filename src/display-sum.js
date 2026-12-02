@@ -82,9 +82,6 @@ export const powerText = (first, second) => {
   if (!isNumber(left) || !isNumber(right)) {
     return "";
   }
-  if (Number(left) === 0 && Number(right) === 0) {
-    return "";
-  }
   const value = power(left, right);
   if (!Number.isFinite(value)) {
     return "";
