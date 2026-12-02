@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { divide, multiply, power, subtract, sum } from "../src/sum.js";
+import { divide, modulo, multiply, power, subtract, sum } from "../src/sum.js";
 
 test("sum adds two numbers", () => {
   assert.equal(sum(2, 3), 5);
@@ -70,6 +70,30 @@ test("multiply multiplies numbers supplied as text", () => {
 test("multiply multiplies mixed numbers and text", () => {
   assert.equal(multiply("2", 3), 6);
   assert.equal(multiply(2, "3"), 6);
+});
+
+test("modulo finds the remainder of the first number divided by the second", () => {
+  assert.equal(modulo(7, 3), 1);
+  assert.equal(modulo(10, 5), 0);
+  assert.equal(modulo(3, 7), 3);
+});
+
+test("modulo handles decimals and negative numbers", () => {
+  assert.equal(modulo("7.5", "2"), 1.5);
+  assert.equal(modulo("-7", "3"), -1);
+  assert.equal(modulo("7", "-3"), 1);
+  assert.equal(modulo("-7", "-3"), -1);
+  assert.equal(modulo(" 2 ", "3"), 2);
+});
+
+test("modulo handles mixed numbers and text", () => {
+  assert.equal(modulo("2", 3), 2);
+  assert.equal(modulo(2, "3"), 2);
+});
+
+test("modulo returns NaN when dividing by zero", () => {
+  assert.ok(Number.isNaN(modulo(7, 0)));
+  assert.ok(Number.isNaN(modulo(0, 0)));
 });
 
 test("power raises the first number to the second", () => {

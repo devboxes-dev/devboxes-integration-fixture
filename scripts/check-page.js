@@ -179,6 +179,52 @@ try {
   assert.match(await quotient.textContent(), /Enter two numbers/, "Clear resets the quotient");
   console.log("Clear resets the quotient.");
 
+  const remainder = page.locator("#remainder");
+  const modulo = page.locator("#modulo");
+  assert.equal(await modulo.textContent(), "Modulo");
+  for (const [left, right, expected] of [
+    ["7", "3", "1"],
+    ["10", "5", "0"],
+    ["7.5", "2", "1.5"],
+    ["-7", "3", "-1"],
+    ["0.3", "0.2", "0.1"],
+  ]) {
+    await first.fill(left);
+    await second.fill(right);
+    await modulo.click();
+    assert.equal(await remainder.textContent(), expected, `${left} % ${right}`);
+    console.log(`${left} % ${right} = ${expected}`);
+  }
+
+  await first.fill("7");
+  await second.fill("3");
+  await modulo.click();
+  assert.equal(await remainder.textContent(), "1");
+  await swap.click();
+  await modulo.click();
+  assert.equal(await remainder.textContent(), "3", "swapping changes the remainder");
+  console.log("Modulo shows the remainder of the first number divided by the second.");
+
+  await first.fill("7");
+  await second.fill("0");
+  await modulo.click();
+  assert.match(await remainder.textContent(), /Enter two numbers/, "dividing by zero shows the hint");
+  console.log("Modulo with zero shows the hint.");
+
+  await first.fill("8");
+  await second.fill("3");
+  await modulo.click();
+  assert.equal(await remainder.textContent(), "2");
+  await first.fill("9");
+  assert.match(await remainder.textContent(), /Enter two numbers/, "editing a field resets the remainder");
+  await first.fill("7");
+  await second.fill("8");
+  await modulo.click();
+  assert.equal(await remainder.textContent(), "7");
+  await page.getByRole("button", { name: "Clear" }).click();
+  assert.match(await remainder.textContent(), /Enter two numbers/, "Clear resets the remainder");
+  console.log("Clear resets the remainder.");
+
   const powerResult = page.locator("#power-result");
   const power = page.locator("#power");
   assert.equal(await power.textContent(), "Power");
