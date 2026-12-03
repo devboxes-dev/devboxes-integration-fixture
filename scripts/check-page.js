@@ -267,6 +267,53 @@ try {
   assert.match(await powerResult.textContent(), /Enter two numbers/, "Clear resets the power");
   console.log("Clear resets the power.");
 
+  const squareResult = page.locator("#square-result");
+  const square = page.locator("#square");
+  assert.equal(await square.textContent(), "Square");
+  for (const [value, expected] of [
+    ["2", "4"],
+    ["2.5", "6.25"],
+    ["-3", "9"],
+    ["0", "0"],
+    ["0.5", "0.25"],
+  ]) {
+    await first.fill(value);
+    await second.fill("");
+    await square.click();
+    assert.equal(await squareResult.textContent(), expected, `${value} squared`);
+    console.log(`${value} squared = ${expected}`);
+  }
+
+  await first.fill("4");
+  await second.fill("3");
+  await square.click();
+  assert.equal(await squareResult.textContent(), "16", "the second number does not change the square");
+  console.log("Square shows the first number squared.");
+
+  await first.fill("2");
+  await second.fill("3");
+  await square.click();
+  assert.equal(await squareResult.textContent(), "4");
+  await swap.click();
+  await square.click();
+  assert.equal(await squareResult.textContent(), "9", "swapping squares the new first number");
+  console.log("Swapping changes the number that is squared.");
+
+  await first.fill("");
+  await square.click();
+  assert.match(await squareResult.textContent(), /Enter a number/, "a blank first field shows the hint");
+  await first.fill("8");
+  await second.fill("2");
+  await square.click();
+  assert.equal(await squareResult.textContent(), "64");
+  await second.fill("3");
+  assert.match(await squareResult.textContent(), /Enter a number/, "editing a field resets the square");
+  await square.click();
+  assert.equal(await squareResult.textContent(), "64", "the second number does not affect the square");
+  await page.getByRole("button", { name: "Clear" }).click();
+  assert.match(await squareResult.textContent(), /Enter a number/, "Clear resets the square");
+  console.log("Clear resets the square.");
+
   assert.deepEqual(problems, [], "the page logged errors");
   console.log("Browser check passed.");
 } finally {

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { differenceText, formatSum, powerText, productText, quotientText, remainderText, sumText } from "../src/display-sum.js";
+import { differenceText, formatSum, powerText, productText, quotientText, remainderText, squareText, sumText } from "../src/display-sum.js";
 
 test("formatSum hides floating-point noise", () => {
   assert.equal(formatSum(0.1 + 0.2), "0.3");
@@ -267,4 +267,42 @@ test("powerText asks for both numbers while an input is empty or not a number", 
   assert.equal(powerText("abc", "3"), "");
   assert.equal(powerText("2", "abc"), "");
   assert.equal(powerText("Infinity", "3"), "");
+});
+
+test("squareText squares the first input", () => {
+  assert.equal(squareText("2"), "4");
+  assert.equal(squareText("2.5"), "6.25");
+  assert.equal(squareText("-3"), "9");
+  assert.equal(squareText("0"), "0");
+  assert.equal(squareText(" 2 "), "4");
+});
+
+test("squareText ignores the second input", () => {
+  assert.equal(squareText("4", ""), "16");
+  assert.equal(squareText("4", "abc"), "16");
+  assert.equal(squareText("4", "9"), "16");
+});
+
+test("squareText hides floating-point noise", () => {
+  assert.equal(squareText("0.1"), "0.01");
+  assert.equal(squareText("1.1"), "1.21");
+});
+
+test("squareText writes large squares as plain decimal numbers", () => {
+  assert.equal(squareText("1e11"), "10000000000000000000000");
+});
+
+test("squareText keeps tiny squares instead of rounding them down to zero", () => {
+  assert.equal(squareText("0.0000000000001"), "1e-26");
+});
+
+test("squareText shows the hint when the square is too large", () => {
+  assert.equal(squareText("1e308"), "");
+});
+
+test("squareText asks for a number while the input is empty or not a number", () => {
+  assert.equal(squareText(""), "");
+  assert.equal(squareText(" "), "");
+  assert.equal(squareText("abc"), "");
+  assert.equal(squareText("Infinity"), "");
 });
