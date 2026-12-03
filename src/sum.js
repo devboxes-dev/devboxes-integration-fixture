@@ -18,3 +18,6 @@ export const power = (a, b) => Number(a) ** Number(b);
 
 /** Multiplies a number by itself, converting numeric text such as "2" to a number. */
 export const square = (a) => Number(a) ** 2;
+
+/** Multiplies a number by itself twice, converting numeric text such as "2" to a number. */
+export const cube = (a) => Number(a) ** 3;

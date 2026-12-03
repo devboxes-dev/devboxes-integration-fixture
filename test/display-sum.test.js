@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { differenceText, formatSum, powerText, productText, quotientText, remainderText, squareText, sumText } from "../src/display-sum.js";
+import { cubeText, differenceText, formatSum, powerText, productText, quotientText, remainderText, squareText, sumText } from "../src/display-sum.js";
 
 test("formatSum hides floating-point noise", () => {
   assert.equal(formatSum(0.1 + 0.2), "0.3");
@@ -305,4 +305,42 @@ test("squareText asks for a number while the input is empty or not a number", ()
   assert.equal(squareText(" "), "");
   assert.equal(squareText("abc"), "");
   assert.equal(squareText("Infinity"), "");
+});
+
+test("cubeText cubes the first input", () => {
+  assert.equal(cubeText("2"), "8");
+  assert.equal(cubeText("2.5"), "15.625");
+  assert.equal(cubeText("-3"), "-27");
+  assert.equal(cubeText("0"), "0");
+  assert.equal(cubeText(" 2 "), "8");
+});
+
+test("cubeText ignores the second input", () => {
+  assert.equal(cubeText("4", ""), "64");
+  assert.equal(cubeText("4", "abc"), "64");
+  assert.equal(cubeText("4", "9"), "64");
+});
+
+test("cubeText hides floating-point noise", () => {
+  assert.equal(cubeText("0.1"), "0.001");
+  assert.equal(cubeText("1.1"), "1.331");
+});
+
+test("cubeText writes large cubes as plain decimal numbers", () => {
+  assert.equal(cubeText("1e7"), "1000000000000000000000");
+});
+
+test("cubeText keeps tiny cubes instead of rounding them down to zero", () => {
+  assert.equal(cubeText("0.0001"), "1e-12");
+});
+
+test("cubeText shows the hint when the cube is too large", () => {
+  assert.equal(cubeText("1e308"), "");
+});
+
+test("cubeText asks for a number while the input is empty or not a number", () => {
+  assert.equal(cubeText(""), "");
+  assert.equal(cubeText(" "), "");
+  assert.equal(cubeText("abc"), "");
+  assert.equal(cubeText("Infinity"), "");
 });

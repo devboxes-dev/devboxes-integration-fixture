@@ -314,6 +314,53 @@ try {
   assert.match(await squareResult.textContent(), /Enter a number/, "Clear resets the square");
   console.log("Clear resets the square.");
 
+  const cubeResult = page.locator("#cube-result");
+  const cube = page.locator("#cube");
+  assert.equal(await cube.textContent(), "Cube");
+  for (const [value, expected] of [
+    ["2", "8"],
+    ["2.5", "15.625"],
+    ["-3", "-27"],
+    ["0", "0"],
+    ["0.5", "0.125"],
+  ]) {
+    await first.fill(value);
+    await second.fill("");
+    await cube.click();
+    assert.equal(await cubeResult.textContent(), expected, `${value} cubed`);
+    console.log(`${value} cubed = ${expected}`);
+  }
+
+  await first.fill("4");
+  await second.fill("3");
+  await cube.click();
+  assert.equal(await cubeResult.textContent(), "64", "the second number does not change the cube");
+  console.log("Cube shows the first number cubed.");
+
+  await first.fill("2");
+  await second.fill("3");
+  await cube.click();
+  assert.equal(await cubeResult.textContent(), "8");
+  await swap.click();
+  await cube.click();
+  assert.equal(await cubeResult.textContent(), "27", "swapping cubes the new first number");
+  console.log("Swapping changes the number that is cubed.");
+
+  await first.fill("");
+  await cube.click();
+  assert.match(await cubeResult.textContent(), /Enter a number/, "a blank first field shows the hint");
+  await first.fill("8");
+  await second.fill("2");
+  await cube.click();
+  assert.equal(await cubeResult.textContent(), "512");
+  await second.fill("3");
+  assert.match(await cubeResult.textContent(), /Enter a number/, "editing a field resets the cube");
+  await cube.click();
+  assert.equal(await cubeResult.textContent(), "512", "the second number does not affect the cube");
+  await page.getByRole("button", { name: "Clear" }).click();
+  assert.match(await cubeResult.textContent(), /Enter a number/, "Clear resets the cube");
+  console.log("Clear resets the cube.");
+
   assert.deepEqual(problems, [], "the page logged errors");
   console.log("Browser check passed.");
 } finally {
