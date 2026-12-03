@@ -267,6 +267,47 @@ try {
   assert.match(await powerResult.textContent(), /Enter two numbers/, "Clear resets the power");
   console.log("Clear resets the power.");
 
+  const cubeResult = page.locator("#cube-result");
+  const cube = page.locator("#cube");
+  assert.equal(await cube.textContent(), "Cube");
+  for (const [value, expected] of [
+    ["2", "8"],
+    ["2.5", "15.625"],
+    ["-2", "-8"],
+    ["0", "0"],
+    ["1.1", "1.331"],
+  ]) {
+    await first.fill(value);
+    await cube.click();
+    assert.equal(await cubeResult.textContent(), expected, `${value} cubed`);
+    console.log(`${value} ^ 3 = ${expected}`);
+  }
+
+  await first.fill("2");
+  await second.fill("");
+  await cube.click();
+  assert.equal(await cubeResult.textContent(), "8", "the second number is not needed");
+  await second.fill("5");
+  await cube.click();
+  assert.equal(await cubeResult.textContent(), "8", "the second number does not change the cube");
+  assert.equal(await sum.textContent(), "7", "the sum is still shown after cubing");
+  console.log("Cube shows the first number cubed.");
+
+  await first.fill("");
+  await cube.click();
+  assert.match(await cubeResult.textContent(), /Enter a number/, "a blank field shows the hint");
+  await first.fill("3");
+  assert.match(await cubeResult.textContent(), /Enter a number/, "editing a field resets the cube");
+  await cube.click();
+  assert.equal(await cubeResult.textContent(), "27");
+  await second.fill("4");
+  assert.match(await cubeResult.textContent(), /Enter a number/, "editing the second field resets the cube");
+  await cube.click();
+  assert.equal(await cubeResult.textContent(), "27");
+  await page.getByRole("button", { name: "Clear" }).click();
+  assert.match(await cubeResult.textContent(), /Enter a number/, "Clear resets the cube");
+  console.log("Clear resets the cube.");
+
   assert.deepEqual(problems, [], "the page logged errors");
   console.log("Browser check passed.");
 } finally {

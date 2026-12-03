@@ -26,11 +26,13 @@ test("serves the sum page with two number inputs", async () => {
     assert.match(html, /<button id="divide" type="button">Divide<\/button>/);
     assert.match(html, /<button id="modulo" type="button">Modulo<\/button>/);
     assert.match(html, /<button id="power" type="button">Power<\/button>/);
+    assert.match(html, /<button id="cube" type="button">Cube<\/button>/);
     assert.match(html, /id="difference"/);
     assert.match(html, /id="product"/);
     assert.match(html, /id="quotient"/);
     assert.match(html, /id="remainder"/);
     assert.match(html, /id="power-result"/);
+    assert.match(html, /id="cube-result"/);
     assert.match(html, /src="\/app\.js"/);
   } finally {
     await close();
@@ -56,6 +58,7 @@ test("serves the page script and the sum logic it imports", async () => {
     assert.match(sumModuleText, /export const sum/);
     assert.match(sumModuleText, /export const modulo/);
     assert.match(sumModuleText, /export const power/);
+    assert.match(sumModuleText, /export const cube/);
   } finally {
     await close();
   }
