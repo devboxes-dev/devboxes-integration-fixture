@@ -18,3 +18,6 @@ export const power = (a, b) => Number(a) ** Number(b);
 
 /** Multiplies a number by three, converting numeric text such as "2" to a number. */
 export const triple = (n) => Number(n) * 3;
+
+/** Multiplies a number by four, converting numeric text such as "2" to a number. */
+export const quadruple = (n) => Number(n) * 4;
