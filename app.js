@@ -1,4 +1,4 @@
-import { differenceText, powerText, productText, quotientText, remainderText, sumText } from "./src/display-sum.js";
+import { cubeText, differenceText, powerText, productText, quotientText, remainderText, squareText, sumText } from "./src/display-sum.js";
 
 const first = document.querySelector("#first");
 const second = document.querySelector("#second");
@@ -8,12 +8,16 @@ const product = document.querySelector("#product");
 const quotient = document.querySelector("#quotient");
 const remainder = document.querySelector("#remainder");
 const powerResult = document.querySelector("#power-result");
+const squareResult = document.querySelector("#square-result");
+const cubeResult = document.querySelector("#cube-result");
 const swap = document.querySelector("#swap");
 const subtract = document.querySelector("#subtract");
 const multiply = document.querySelector("#multiply");
 const divide = document.querySelector("#divide");
 const modulo = document.querySelector("#modulo");
 const power = document.querySelector("#power");
+const square = document.querySelector("#square");
+const cube = document.querySelector("#cube");
 const clearButton = document.querySelector("#clear");
 
 const differenceHint = "Enter two numbers to see their difference.";
@@ -21,8 +25,10 @@ const productHint = "Enter two numbers to see their product.";
 const quotientHint = "Enter two numbers to see their quotient.";
 const remainderHint = "Enter two numbers to see their remainder.";
 const powerHint = "Enter two numbers to see their power.";
+const squareHint = "Enter a number to see its square.";
+const cubeHint = "Enter a number to see its cube.";
 
-/** Shows the sum of both inputs, or a hint while they are incomplete, and clears an old difference, product, quotient, remainder and power. */
+/** Shows the sum of both inputs, or a hint while they are incomplete, and clears an old difference, product, quotient, remainder, power, square and cube. */
 const updateSum = () => {
   const total = sumText(first.value, second.value);
   result.textContent = total === "" ? "Enter two numbers to see their sum." : total;
@@ -31,6 +37,8 @@ const updateSum = () => {
   quotient.textContent = quotientHint;
   remainder.textContent = remainderHint;
   powerResult.textContent = powerHint;
+  squareResult.textContent = squareHint;
+  cubeResult.textContent = cubeHint;
 };
 
 /** Shows the first input minus the second, or a hint while they are incomplete. */
@@ -63,6 +71,18 @@ const showPower = () => {
   powerResult.textContent = value === "" ? powerHint : value;
 };
 
+/** Shows the first input squared, or a hint while it is incomplete or the square is too large. */
+const showSquare = () => {
+  const value = squareText(first.value);
+  squareResult.textContent = value === "" ? squareHint : value;
+};
+
+/** Shows the first input cubed, or a hint while it is incomplete or the cube is too large. */
+const showCube = () => {
+  const value = cubeText(first.value);
+  cubeResult.textContent = value === "" ? cubeHint : value;
+};
+
 /** Exchanges the text in both inputs, then shows the sum of the new order. */
 const swapNumbers = () => {
   const firstValue = first.value;
@@ -86,5 +106,7 @@ multiply.addEventListener("click", showProduct);
 divide.addEventListener("click", showQuotient);
 modulo.addEventListener("click", showRemainder);
 power.addEventListener("click", showPower);
+square.addEventListener("click", showSquare);
+cube.addEventListener("click", showCube);
 clearButton.addEventListener("click", clearSum);
 updateSum();

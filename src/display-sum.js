@@ -1,4 +1,4 @@
-import { divide, modulo, multiply, power, subtract, sum } from "./sum.js";
+import { cube, divide, modulo, multiply, power, square, subtract, sum } from "./sum.js";
 
 /** Tells whether text holds a finite number the page can calculate with. */
 const isNumber = (text) => text !== "" && Number.isFinite(Number(text));
@@ -101,4 +101,30 @@ export const powerText = (first, second) => {
     return "";
   }
   return formatSum(value);
+};
+
+/** Squares the first numeric input as display text, or returns "" while the input is invalid or the square is too large. */
+export const squareText = (first) => {
+  const value = String(first).trim();
+  if (!isNumber(value)) {
+    return "";
+  }
+  const squared = square(value);
+  if (!Number.isFinite(squared)) {
+    return "";
+  }
+  return formatSum(squared);
+};
+
+/** Cubes the first numeric input as display text, or returns "" while the input is invalid or the cube is too large. */
+export const cubeText = (first) => {
+  const value = String(first).trim();
+  if (!isNumber(value)) {
+    return "";
+  }
+  const cubed = cube(value);
+  if (!Number.isFinite(cubed)) {
+    return "";
+  }
+  return formatSum(cubed);
 };
