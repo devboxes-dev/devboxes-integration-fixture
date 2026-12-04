@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cube, divide, modulo, multiply, power, square, subtract, sum } from "../src/sum.js";
+import { cube, divide, modulo, multiply, power, square, subtract, sum, triple } from "../src/sum.js";
 
 test("sum adds two numbers", () => {
   assert.equal(sum(2, 3), 5);
@@ -140,4 +140,16 @@ test("cube cubes numbers supplied as text", () => {
   assert.equal(cube("3"), 27);
   assert.equal(cube(" 0.5 "), 0.125);
   assert.equal(cube("-2"), -8);
+});
+
+test("triple multiplies a number by three", () => {
+  assert.equal(triple(4), 12);
+  assert.equal(triple(0), 0);
+  assert.equal(triple(-2), -6);
+});
+
+test("triple multiplies numbers supplied as text", () => {
+  assert.equal(triple("2.5"), 7.5);
+  assert.equal(triple(" 2 "), 6);
+  assert.equal(triple("-4"), -12);
 });
