@@ -29,6 +29,10 @@ Open the printed URL, such as `http://localhost:3000`, in a browser — the page
 
 Type a number into each field and the sum appears below them as you type. Decimals and negative numbers work, such as `2.5` and `-1`. Select Clear to empty both fields and the sum, or Swap to exchange the two numbers. Select Subtract to see the first number minus the second, Multiply to see the first number times the second, Divide to see the first number divided by the second, Modulo to see the remainder of the first number divided by the second, or Power to see the first number raised to the power of the second. Set `PORT` to use another port, such as `PORT=8080 npm start`.
 
+## VAT note
+
+`notes/tax-124.md` states that prices include 19% VAT. This is general pricing guidance: `bin/total.js --tax` adds its rate to an amount that is treated as net of tax.
+
 ## Tests and lint
 
 Install the development dependencies with `npm install`, then run the tests from the repository root with `npm test` and check the code with `npm run lint`.
