@@ -267,6 +267,83 @@ try {
   assert.match(await powerResult.textContent(), /Enter two numbers/, "Clear resets the power");
   console.log("Clear resets the power.");
 
+  const theme = page.locator("#theme");
+  const colors = () =>
+    page.evaluate(() => ({
+      bodyBackground: getComputedStyle(document.body).backgroundColor,
+      bodyColor: getComputedStyle(document.body).color,
+      mainBackground: getComputedStyle(document.querySelector("main")).backgroundColor,
+      inputBackground: getComputedStyle(document.querySelector("#first")).backgroundColor,
+      buttonBackground: getComputedStyle(document.querySelector("#clear")).backgroundColor,
+    }));
+  const lightColors = {
+    bodyBackground: "rgb(244, 245, 247)",
+    bodyColor: "rgb(31, 41, 51)",
+    mainBackground: "rgb(255, 255, 255)",
+    inputBackground: "rgb(255, 255, 255)",
+    buttonBackground: "rgb(255, 255, 255)",
+  };
+  const darkColors = {
+    bodyBackground: "rgb(15, 23, 32)",
+    bodyColor: "rgb(230, 237, 243)",
+    mainBackground: "rgb(24, 34, 46)",
+    inputBackground: "rgb(16, 25, 35)",
+    buttonBackground: "rgb(34, 46, 60)",
+  };
+
+  const waitForBodyBackground = (color) =>
+    page.waitForFunction((expected) => getComputedStyle(document.body).backgroundColor === expected, color);
+  const waitForTheme = (pressed, background) =>
+    page.waitForFunction(
+      ({ expectedPressed, expectedBackground }) =>
+        document.querySelector("#theme").getAttribute("aria-pressed") === expectedPressed &&
+        getComputedStyle(document.body).backgroundColor === expectedBackground,
+      { expectedPressed: String(pressed), expectedBackground: background },
+    );
+  assert.equal(await theme.textContent(), "Dark mode");
+  assert.equal(await theme.getAttribute("aria-pressed"), "false", "light mode starts unpressed");
+  await page.mouse.move(0, 0);
+  assert.deepEqual(await colors(), lightColors, "light mode keeps its colors");
+
+  await theme.click();
+  assert.equal(await theme.getAttribute("aria-pressed"), "true", "the toggle switches to dark mode");
+  assert.deepEqual(await colors(), darkColors, "dark mode uses dark surfaces and light text");
+  await first.fill("2");
+  await second.fill("3");
+  assert.equal(await sum.textContent(), "5", "calculations still work in dark mode");
+
+  await page.reload();
+  assert.equal(await theme.getAttribute("aria-pressed"), "true", "dark mode is remembered");
+  assert.deepEqual(await colors(), darkColors, "the remembered dark choice stays active");
+
+  await theme.click();
+  assert.equal(await theme.getAttribute("aria-pressed"), "false", "the toggle switches back to light mode");
+  assert.deepEqual(await colors(), lightColors, "the explicit light choice uses light colors");
+
+  await page.evaluate(() => localStorage.removeItem("sum-page-theme"));
+  await page.reload();
+  assert.equal(await theme.getAttribute("aria-pressed"), "false", "with no saved choice the system light setting is used");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await waitForTheme(true, darkColors.bodyBackground);
+  assert.equal(await theme.getAttribute("aria-pressed"), "true", "the system dark setting activates dark mode");
+  assert.deepEqual(await colors(), darkColors, "the system dark setting applies dark colors");
+  await page.emulateMedia({ colorScheme: "light" });
+  await waitForTheme(false, lightColors.bodyBackground);
+  assert.equal(await theme.getAttribute("aria-pressed"), "false", "the page follows live system color changes");
+  assert.deepEqual(await colors(), lightColors, "live system light changes restore light colors");
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  await waitForTheme(true, darkColors.bodyBackground);
+  await page.emulateMedia({ media: "print" });
+  await waitForBodyBackground(lightColors.bodyBackground);
+  assert.deepEqual(await colors(), lightColors, "printing uses light colors even in dark mode");
+  await page.emulateMedia({ media: "screen" });
+  await waitForBodyBackground(darkColors.bodyBackground);
+  assert.deepEqual(await colors(), darkColors, "the screen keeps dark colors after printing");
+  await page.emulateMedia({ colorScheme: "light" });
+  await waitForBodyBackground(lightColors.bodyBackground);
+  console.log("Dark mode follows the system setting, toggles, persists, and prints in light colors.");
+
   assert.deepEqual(problems, [], "the page logged errors");
   console.log("Browser check passed.");
 } finally {
