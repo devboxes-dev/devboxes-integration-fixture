@@ -93,6 +93,39 @@ test("prints absurd tax rates as a decimal total", () => {
   assert.match(longRate.stdout, /^\d{1,3}(,\d{3})*\.\d{2}\n$/);
 });
 
+test("prints the total with a currency code after it", () => {
+  assert.deepEqual(runTotal("150", "--currency", "EUR"), { stdout: "1.50 EUR\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("-150", "--currency", "USD"), { stdout: "-1.50 USD\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("123456789", "--currency", "EUR"), {
+    stdout: "1,234,567.89 EUR\n",
+    stderr: "",
+    status: 0,
+  });
+});
+
+test("prints the total with tax and a currency code in either order", () => {
+  assert.deepEqual(runTotal("1999", "--tax", "19", "--currency", "EUR"), {
+    stdout: "23.79 EUR\n",
+    stderr: "",
+    status: 0,
+  });
+  assert.deepEqual(runTotal("1999", "--currency", "EUR", "--tax", "19"), {
+    stdout: "23.79 EUR\n",
+    stderr: "",
+    status: 0,
+  });
+});
+
+test("prints usage for a missing or invalid currency code", () => {
+  assertUsage(runTotal("150", "--currency"));
+  assertUsage(runTotal("150", "--currency", "EU"));
+  assertUsage(runTotal("150", "--currency", "EURO"));
+  assertUsage(runTotal("150", "--currency", "eur"));
+  assertUsage(runTotal("150", "--currency", "123"));
+  assertUsage(runTotal("150", "--currency", "EUR", "extra"));
+  assertUsage(runTotal("150", "--currency", "EUR", "--currency", "USD"));
+});
+
 test("prints usage for a missing or invalid tax rate", () => {
   assertUsage(runTotal("150", "--tax"));
   assertUsage(runTotal("150", "--tax", "abc"));
