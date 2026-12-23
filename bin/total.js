@@ -26,10 +26,10 @@ const parseOptions = (args) => {
       percent = tax;
       taxed = true;
     } else if (option === "--currency" && currency === undefined) {
-      if (value === undefined || !/^[A-Z]{3}$/.test(value)) {
+      if (value === undefined || !/^[A-Za-z]{3}$/.test(value)) {
         return undefined;
       }
-      currency = value;
+      currency = value.toUpperCase();
     } else {
       return undefined;
     }

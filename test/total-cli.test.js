@@ -101,6 +101,8 @@ test("prints the total with a currency code after it", () => {
     stderr: "",
     status: 0,
   });
+  assert.deepEqual(runTotal("150", "--currency", "eur"), { stdout: "1.50 EUR\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("150", "--currency", "eUr"), { stdout: "1.50 EUR\n", stderr: "", status: 0 });
 });
 
 test("prints the total with tax and a currency code in either order", () => {
@@ -120,7 +122,6 @@ test("prints usage for a missing or invalid currency code", () => {
   assertUsage(runTotal("150", "--currency"));
   assertUsage(runTotal("150", "--currency", "EU"));
   assertUsage(runTotal("150", "--currency", "EURO"));
-  assertUsage(runTotal("150", "--currency", "eur"));
   assertUsage(runTotal("150", "--currency", "123"));
   assertUsage(runTotal("150", "--currency", "EUR", "extra"));
   assertUsage(runTotal("150", "--currency", "EUR", "--currency", "USD"));
