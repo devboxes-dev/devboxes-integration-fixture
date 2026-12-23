@@ -37,6 +37,20 @@ test("serves the sum page with two number inputs", async () => {
   }
 });
 
+test("serves the sum page with a dark mode toggle and dark color scheme", async () => {
+  const { url, close } = await serve();
+  try {
+    const response = await fetch(url);
+    const html = await response.text();
+    assert.match(html, /<button id="theme" type="button" aria-pressed="false">Dark mode<\/button>/);
+    assert.match(html, /@media \(prefers-color-scheme: dark\)/);
+    assert.match(html, /@media print/);
+    assert.match(html, /:root\[data-theme="dark"\]/);
+  } finally {
+    await close();
+  }
+});
+
 test("serves the page script and the sum logic it imports", async () => {
   const { url, close } = await serve();
   try {

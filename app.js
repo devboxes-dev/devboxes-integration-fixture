@@ -15,6 +15,21 @@ const divide = document.querySelector("#divide");
 const modulo = document.querySelector("#modulo");
 const power = document.querySelector("#power");
 const clearButton = document.querySelector("#clear");
+const themeButton = document.querySelector("#theme");
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const themeKey = "sum-page-theme";
+
+/** Reads the saved light/dark override, or null when the page should follow the system setting. */
+const readSavedTheme = () => {
+  try {
+    const saved = localStorage.getItem(themeKey);
+    return saved === "light" || saved === "dark" ? saved : null;
+  } catch {
+    return null;
+  }
+};
+
+let savedTheme = readSavedTheme();
 
 const differenceHint = "Enter two numbers to see their difference.";
 const productHint = "Enter two numbers to see their product.";
@@ -78,6 +93,29 @@ const clearSum = () => {
   updateSum();
 };
 
+/** Applies the saved override, or follows the system color scheme when there is none. */
+const applyTheme = () => {
+  if (savedTheme === null) {
+    delete document.documentElement.dataset.theme;
+  } else {
+    document.documentElement.dataset.theme = savedTheme;
+  }
+  const isDark = (savedTheme ?? (darkQuery.matches ? "dark" : "light")) === "dark";
+  themeButton.setAttribute("aria-pressed", String(isDark));
+};
+
+/** Switches between light and dark, remembering the choice for later visits. */
+const toggleTheme = () => {
+  const isDark = (savedTheme ?? (darkQuery.matches ? "dark" : "light")) === "dark";
+  savedTheme = isDark ? "light" : "dark";
+  try {
+    localStorage.setItem(themeKey, savedTheme);
+  } catch {
+    // The theme still changes for this visit when storage is unavailable.
+  }
+  applyTheme();
+};
+
 first.addEventListener("input", updateSum);
 second.addEventListener("input", updateSum);
 swap.addEventListener("click", swapNumbers);
@@ -87,4 +125,7 @@ divide.addEventListener("click", showQuotient);
 modulo.addEventListener("click", showRemainder);
 power.addEventListener("click", showPower);
 clearButton.addEventListener("click", clearSum);
+themeButton.addEventListener("click", toggleTheme);
+darkQuery.addEventListener("change", applyTheme);
+applyTheme();
 updateSum();
