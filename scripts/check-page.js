@@ -14,7 +14,10 @@ const { server, url } = await startServer({ port: 0 });
 let browser;
 try {
   browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined });
-  const page = await browser.newPage();
+  const context = await browser.newContext({
+    permissions: ["clipboard-read", "clipboard-write"],
+  });
+  const page = await context.newPage();
   const problems = [];
   page.on("pageerror", (error) => problems.push(String(error)));
   page.on("console", (message) => {
@@ -32,6 +35,40 @@ try {
     assert.equal(await sum.textContent(), expected, `${left} + ${right}`);
     console.log(`${left} + ${right} = ${expected}`);
   }
+
+  const copyButton = page.locator("#copy");
+  assert.equal(await copyButton.textContent(), "Copy");
+  assert.equal(await copyButton.isDisabled(), false, "Copy is enabled for a valid sum");
+  for (const [left, right, expected] of [
+    ["2", "3", "5"],
+    ["2.5", "-1", "1.5"],
+    ["-4", "-6", "-10"],
+  ]) {
+    await first.fill(left);
+    await second.fill(right);
+    await copyButton.click();
+    assert.equal(
+      await page.evaluate(() => navigator.clipboard.readText()),
+      expected,
+      `${left} + ${right} copied`,
+    );
+    assert.equal(await copyButton.textContent(), "Copied", "Copy briefly confirms the copy");
+    console.log(`${left} + ${right} copied as ${expected}`);
+  }
+  await page.waitForFunction(() => document.querySelector("#copy").textContent === "Copy");
+  console.log("Copy restores its label after a successful copy.");
+
+  await first.fill("");
+  assert.match(await sum.textContent(), /Enter two numbers/);
+  assert.equal(await copyButton.isDisabled(), true, "Copy is disabled while the sum is a hint");
+  const clipboardBefore = await page.evaluate(() => navigator.clipboard.readText());
+  await copyButton.evaluate((button) => button.click());
+  assert.equal(
+    await page.evaluate(() => navigator.clipboard.readText()),
+    clipboardBefore,
+    "a disabled Copy button leaves the clipboard unchanged",
+  );
+  console.log("Copy is disabled while the sum is a hint.");
 
   const swap = page.locator("#swap");
   assert.equal(await swap.textContent(), "Swap");
@@ -60,6 +97,7 @@ try {
   assert.equal(await first.inputValue(), "");
   assert.equal(await second.inputValue(), "");
   assert.match(await sum.textContent(), /Enter two numbers/);
+  assert.equal(await copyButton.isDisabled(), true, "Clear disables Copy");
   console.log("Clear empties both inputs and the result.");
 
   const difference = page.locator("#difference");

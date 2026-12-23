@@ -15,6 +15,9 @@ const divide = document.querySelector("#divide");
 const modulo = document.querySelector("#modulo");
 const power = document.querySelector("#power");
 const clearButton = document.querySelector("#clear");
+const copyButton = document.querySelector("#copy");
+
+let copyResetTimer;
 
 const differenceHint = "Enter two numbers to see their difference.";
 const productHint = "Enter two numbers to see their product.";
@@ -22,10 +25,18 @@ const quotientHint = "Enter two numbers to see their quotient.";
 const remainderHint = "Enter two numbers to see their remainder.";
 const powerHint = "Enter two numbers to see their power.";
 
+/** Restores the Copy button label and cancels any pending restore. */
+const resetCopyLabel = () => {
+  clearTimeout(copyResetTimer);
+  copyButton.textContent = "Copy";
+};
+
 /** Shows the sum of both inputs, or a hint while they are incomplete, and clears an old difference, product, quotient, remainder and power. */
 const updateSum = () => {
   const total = sumText(first.value, second.value);
   result.textContent = total === "" ? "Enter two numbers to see their sum." : total;
+  copyButton.disabled = total === "";
+  resetCopyLabel();
   difference.textContent = differenceHint;
   product.textContent = productHint;
   quotient.textContent = quotientHint;
@@ -71,6 +82,21 @@ const swapNumbers = () => {
   updateSum();
 };
 
+/** Copies the displayed sum to the clipboard and briefly confirms it. */
+const copySum = async () => {
+  if (copyButton.disabled) {
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(result.textContent);
+  } catch {
+    return;
+  }
+  resetCopyLabel();
+  copyButton.textContent = "Copied";
+  copyResetTimer = setTimeout(resetCopyLabel, 2000);
+};
+
 /** Empties both inputs and the results, showing the hints again. */
 const clearSum = () => {
   first.value = "";
@@ -87,4 +113,5 @@ divide.addEventListener("click", showQuotient);
 modulo.addEventListener("click", showRemainder);
 power.addEventListener("click", showPower);
 clearButton.addEventListener("click", clearSum);
+copyButton.addEventListener("click", copySum);
 updateSum();
