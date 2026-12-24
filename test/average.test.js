@@ -8,6 +8,6 @@ test("average returns the mean of a list of numbers", () => {
   assert.equal(average([-2, 0, 2]), 0);
 });
 
-test("average returns 0 for an empty list", () => {
-  assert.equal(average([]), 0);
+test("average throws a RangeError for an empty list", () => {
+  assert.throws(() => average([]), RangeError);
 });
