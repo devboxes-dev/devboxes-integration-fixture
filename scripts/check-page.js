@@ -56,11 +56,11 @@ try {
   await first.fill("7");
   await second.fill("8");
   assert.equal(await sum.textContent(), "15");
-  await page.getByRole("button", { name: "Clear" }).click();
+  await page.getByRole("button", { name: "Reset" }).click();
   assert.equal(await first.inputValue(), "");
   assert.equal(await second.inputValue(), "");
   assert.match(await sum.textContent(), /Enter two numbers/);
-  console.log("Clear empties both inputs and the result.");
+  console.log("Reset empties both inputs and the result.");
 
   const difference = page.locator("#difference");
   const subtract = page.locator("#subtract");
@@ -95,9 +95,9 @@ try {
   await second.fill("8");
   await subtract.click();
   assert.equal(await difference.textContent(), "-1");
-  await page.getByRole("button", { name: "Clear" }).click();
-  assert.match(await difference.textContent(), /Enter two numbers/, "Clear resets the difference");
-  console.log("Clear resets the difference.");
+  await page.getByRole("button", { name: "Reset" }).click();
+  assert.match(await difference.textContent(), /Enter two numbers/, "Reset resets the difference");
+  console.log("Reset resets the difference.");
 
   const product = page.locator("#product");
   const multiply = page.locator("#multiply");
@@ -132,9 +132,9 @@ try {
   await second.fill("8");
   await multiply.click();
   assert.equal(await product.textContent(), "56");
-  await page.getByRole("button", { name: "Clear" }).click();
-  assert.match(await product.textContent(), /Enter two numbers/, "Clear resets the product");
-  console.log("Clear resets the product.");
+  await page.getByRole("button", { name: "Reset" }).click();
+  assert.match(await product.textContent(), /Enter two numbers/, "Reset resets the product");
+  console.log("Reset resets the product.");
 
   const quotient = page.locator("#quotient");
   const divide = page.locator("#divide");
@@ -175,9 +175,9 @@ try {
   await second.fill("8");
   await divide.click();
   assert.equal(await quotient.textContent(), "0.875");
-  await page.getByRole("button", { name: "Clear" }).click();
-  assert.match(await quotient.textContent(), /Enter two numbers/, "Clear resets the quotient");
-  console.log("Clear resets the quotient.");
+  await page.getByRole("button", { name: "Reset" }).click();
+  assert.match(await quotient.textContent(), /Enter two numbers/, "Reset resets the quotient");
+  console.log("Reset resets the quotient.");
 
   const remainder = page.locator("#remainder");
   const modulo = page.locator("#modulo");
@@ -221,9 +221,9 @@ try {
   await second.fill("8");
   await modulo.click();
   assert.equal(await remainder.textContent(), "7");
-  await page.getByRole("button", { name: "Clear" }).click();
-  assert.match(await remainder.textContent(), /Enter two numbers/, "Clear resets the remainder");
-  console.log("Clear resets the remainder.");
+  await page.getByRole("button", { name: "Reset" }).click();
+  assert.match(await remainder.textContent(), /Enter two numbers/, "Reset resets the remainder");
+  console.log("Reset resets the remainder.");
 
   const powerResult = page.locator("#power-result");
   const power = page.locator("#power");
@@ -263,9 +263,9 @@ try {
   assert.match(await powerResult.textContent(), /Enter two numbers/, "editing a field resets the power");
   await power.click();
   assert.equal(await powerResult.textContent(), "64");
-  await page.getByRole("button", { name: "Clear" }).click();
-  assert.match(await powerResult.textContent(), /Enter two numbers/, "Clear resets the power");
-  console.log("Clear resets the power.");
+  await page.getByRole("button", { name: "Reset" }).click();
+  assert.match(await powerResult.textContent(), /Enter two numbers/, "Reset resets the power");
+  console.log("Reset resets the power.");
 
   assert.deepEqual(problems, [], "the page logged errors");
   console.log("Browser check passed.");
