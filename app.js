@@ -14,7 +14,7 @@ const multiply = document.querySelector("#multiply");
 const divide = document.querySelector("#divide");
 const modulo = document.querySelector("#modulo");
 const power = document.querySelector("#power");
-const clearButton = document.querySelector("#clear");
+const resetButton = document.querySelector("#reset");
 
 const differenceHint = "Enter two numbers to see their difference.";
 const productHint = "Enter two numbers to see their product.";
@@ -72,7 +72,7 @@ const swapNumbers = () => {
 };
 
 /** Empties both inputs and the results, showing the hints again. */
-const clearSum = () => {
+const resetSum = () => {
   first.value = "";
   second.value = "";
   updateSum();
@@ -86,5 +86,5 @@ multiply.addEventListener("click", showProduct);
 divide.addEventListener("click", showQuotient);
 modulo.addEventListener("click", showRemainder);
 power.addEventListener("click", showPower);
-clearButton.addEventListener("click", clearSum);
+resetButton.addEventListener("click", resetSum);
 updateSum();
