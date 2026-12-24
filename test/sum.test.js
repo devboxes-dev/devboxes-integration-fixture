@@ -21,6 +21,10 @@ test("sum adds mixed numbers and text", () => {
   assert.equal(sum(2, "3"), 5);
 });
 
+test("sum throws a TypeError for non-numeric text", () => {
+  assert.throws(() => sum("two", 3), TypeError);
+});
+
 test("subtract subtracts the second number from the first", () => {
   assert.equal(subtract(7, 3), 4);
   assert.equal(subtract(3, 7), -4);
