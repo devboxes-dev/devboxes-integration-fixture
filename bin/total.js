@@ -22,14 +22,24 @@ const parseTax = (args) => {
   return percent === undefined || percent < 0 ? undefined : percent;
 };
 
+const usage = [
+  "Usage: bin/total.js <amount-in-cents> [--tax <percent>]",
+  'Prints the amount in cents as a decimal total, such as "150" as "1.50".',
+  'Adds an optional whole-percent tax rate, such as "--tax 19" for 19%, rounded to the cent.',
+];
+
 const [argument, ...rest] = process.argv.slice(2);
 const cents = wholeNumber(argument);
 const percent = cents === undefined ? undefined : parseTax(rest);
 
-if (cents === undefined || percent === undefined) {
-  console.error("Usage: bin/total.js <amount-in-cents> [--tax <percent>]");
-  console.error('Prints the amount in cents as a decimal total, such as "150" as "1.50".');
-  console.error('Adds an optional whole-percent tax rate, such as "--tax 19" for 19%, rounded to the cent.');
+if (argument === "--help" && rest.length === 0) {
+  for (const line of usage) {
+    console.log(line);
+  }
+} else if (cents === undefined || percent === undefined) {
+  for (const line of usage) {
+    console.error(line);
+  }
   process.exitCode = 1;
 } else {
   console.log(formatTotal(totalWithTax(cents, percent)));

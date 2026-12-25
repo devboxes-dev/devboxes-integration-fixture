@@ -26,6 +26,15 @@ test("prints usage without an amount", () => {
   assertUsage(runTotal());
 });
 
+test("prints usage on standard output for --help", () => {
+  const result = runTotal("--help");
+  assert.equal(result.status, 0);
+  assert.equal(result.stderr, "");
+  assert.match(result.stdout, /^Usage: .*total\.js <amount-in-cents>/);
+  assert.match(result.stdout, /amount in cents/);
+  assert.match(result.stdout, /--tax <percent>/);
+});
+
 test("prints usage for an amount that is not a number", () => {
   assertUsage(runTotal("abc"));
   assertUsage(runTotal("1.2.3"));
