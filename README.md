@@ -31,7 +31,9 @@ Type a number into each field and the sum appears below them as you type. Decima
 
 ## Tests and lint
 
-Install the development dependencies with `npm install`, then run the tests from the repository root with `npm test` and check the code with `npm run lint`.
+Install the development dependencies with `npm install`, then check the code with `npm run lint`.
+
+Run the tests from the repository root with `npm test`.
 
 ## Browser check
 
