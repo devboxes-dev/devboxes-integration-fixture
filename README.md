@@ -13,10 +13,19 @@ node bin/total.js 150            # prints 1.50
 node bin/total.js -150           # prints -1.50
 node bin/total.js 123456789      # prints 1,234,567.89
 node bin/total.js 1999 --tax 19  # prints 23.79
+
+# amounts.txt contains:
+#   1000
+#   2500
+# Prints each line's total, then the sum:
 node bin/total.js --file amounts.txt --tax 19
+# prints:
+#   11.90
+#   29.75
+#   41.65
 ```
 
-Amounts must be whole cents. Add a tax rate with `--tax` and a whole, non-negative percent: the rate is added to the amount and the total is rounded to the cent, with half a cent rounding away from zero. Read amounts from a file with `--file <path>`, one whole-cent amount per line: it prints the total of each line and then the sum of those line totals, applying `--tax` to each line. Run it without an amount or file, or with something that is not a whole number — including a fractional amount such as `1.5` — or with a missing or invalid `--tax` rate or file, and it prints how to use it and exits with a non-zero status.
+Amounts must be whole cents. Add a tax rate with `--tax` and a whole, non-negative percent: the rate is added to the amount and the total is rounded to the cent, with half a cent rounding away from zero. Read amounts from a file with `--file <path>`, one whole-cent amount per line, skipping empty lines: it prints the total of each line and then the sum of those line totals, applying `--tax` to each line. Run it without an amount or file, or with something that is not a whole number — including a fractional amount such as `1.5` — or with a missing or invalid `--tax` rate or file, and it prints how to use it and exits with a non-zero status.
 
 ## Sum page
 

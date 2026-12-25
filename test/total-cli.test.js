@@ -133,8 +133,8 @@ test("prints each amount from a file and then their sum", () => {
   });
 });
 
-test("ignores trailing blank lines in an amounts file", () => {
-  assert.deepEqual(runTotalFile("100\n250\n\n"), {
+test("skips empty lines anywhere in an amounts file", () => {
+  assert.deepEqual(runTotalFile("100\n\n  \n250\n\n"), {
     stdout: "1.00\n2.50\n3.50\n",
     stderr: "",
     status: 0,
@@ -172,7 +172,6 @@ test("prints usage for a missing or invalid file", () => {
     rmSync(directory, { recursive: true, force: true });
   }
   assertUsage(runTotalFile("150\nabc\n"));
-  assertUsage(runTotalFile("150\n\n250\n"));
   assertUsage(runTotalFile("150\n", "--tax", "7.5"));
   withAmountsFile("150\n", (file) => {
     assertUsage(runTotal("150", "--file", file));

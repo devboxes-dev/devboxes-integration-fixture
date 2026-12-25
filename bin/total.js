@@ -19,12 +19,11 @@ const readAmounts = (path) => {
   } catch {
     return undefined;
   }
-  const lines = text.split(/\r?\n/);
-  while (lines.length > 0 && lines[lines.length - 1].trim() === "") {
-    lines.pop();
-  }
   const amounts = [];
-  for (const line of lines) {
+  for (const line of text.split(/\r?\n/)) {
+    if (line.trim() === "") {
+      continue;
+    }
     const cents = wholeNumber(line);
     if (cents === undefined) {
       return undefined;
