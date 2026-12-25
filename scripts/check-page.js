@@ -22,6 +22,10 @@ try {
   });
 
   await page.goto(url);
+  assert.equal(await page.title(), "Calculator", "the browser tab shows the page title");
+  assert.equal(await page.locator("h1").textContent(), "Calculator", "the heading shows the page title");
+  console.log("page title passed");
+
   const first = page.locator("#first");
   const second = page.locator("#second");
   const sum = page.locator("#sum");

@@ -1,4 +1,4 @@
-A test repository for devboxes: a small command-line invoice-total tool and a web page that adds two numbers.
+A test repository for devboxes: a small command-line invoice-total tool and a web page that calculates with two numbers.
 
 # devboxes-integration-fixture
 
@@ -17,7 +17,7 @@ node bin/total.js 1999 --tax 19  # prints 23.79
 
 Amounts must be whole cents. Add a tax rate with `--tax` and a whole, non-negative percent: the rate is added to the amount and the total is rounded to the cent, with half a cent rounding away from zero. Run it without an amount, or with something that is not a whole number — including a fractional amount such as `1.5` — or with a missing or invalid `--tax` rate, and it prints how to use it and exits with a non-zero status.
 
-## Sum page
+## Calculator page
 
 Start a small local web page and open the printed URL:
 
