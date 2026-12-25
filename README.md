@@ -13,9 +13,11 @@ node bin/total.js 150            # prints 1.50
 node bin/total.js -150           # prints -1.50
 node bin/total.js 123456789      # prints 1,234,567.89
 node bin/total.js 1999 --tax 19  # prints 23.79
+node bin/total.js 150 --currency EUR  # prints 1.50 EUR
+node bin/total.js 150 --currency eur  # prints 1.50 EUR
 ```
 
-Amounts must be whole cents. Add a tax rate with `--tax` and a whole, non-negative percent: the rate is added to the amount and the total is rounded to the cent, with half a cent rounding away from zero. Run it without an amount, or with something that is not a whole number — including a fractional amount such as `1.5` — or with a missing or invalid `--tax` rate, and it prints how to use it and exits with a non-zero status.
+Amounts must be whole cents. Add a tax rate with `--tax` and a whole, non-negative percent: the rate is added to the amount and the total is rounded to the cent, with half a cent rounding away from zero. Add a three-letter currency code with `--currency`, such as `--currency EUR`, to print the code after the total. Lower-case codes work too, and the code is printed in upper case: `--currency eur` prints `1.50 EUR`. Run it without an amount, or with something that is not a whole number — including a fractional amount such as `1.5` — or with a missing or invalid `--tax` rate or `--currency` code, and it prints how to use it and exits with a non-zero status.
 
 ## Sum page
 
