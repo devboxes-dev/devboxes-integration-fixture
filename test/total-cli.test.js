@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const cli = fileURLToPath(new URL("../bin/total.js", import.meta.url));
@@ -12,6 +15,22 @@ const runTotal = (...args) => {
   });
   return { stdout, stderr, status };
 };
+
+/** Runs a callback with a temporary file containing the given contents. */
+const withAmountsFile = (contents, run) => {
+  const directory = mkdtempSync(join(tmpdir(), "total-cli-"));
+  const file = join(directory, "amounts.txt");
+  writeFileSync(file, contents);
+  try {
+    return run(file);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+};
+
+/** Runs the command-line tool on a temporary file with the given contents. */
+const runTotalFile = (contents, ...tailArgs) =>
+  withAmountsFile(contents, (file) => runTotal("--file", file, ...tailArgs));
 
 const assertUsage = (result) => {
   assert.equal(result.status, 1);
@@ -104,4 +123,59 @@ test("prints usage for a missing or invalid tax rate", () => {
   assertUsage(runTotal("150", "foo"));
   assertUsage(runTotal("--tax", "19"));
   assertUsage(runTotal("150", "--tax", "19", "--tax", "5"));
+});
+
+test("prints each amount from a file and then their sum", () => {
+  assert.deepEqual(runTotalFile("150\n-150\n12345\n"), {
+    stdout: "1.50\n-1.50\n123.45\n123.45\n",
+    stderr: "",
+    status: 0,
+  });
+});
+
+test("ignores trailing blank lines in an amounts file", () => {
+  assert.deepEqual(runTotalFile("100\n250\n\n"), {
+    stdout: "1.00\n2.50\n3.50\n",
+    stderr: "",
+    status: 0,
+  });
+});
+
+test("applies tax to each amount from a file and sums the rounded line totals", () => {
+  assert.deepEqual(runTotalFile("50\n50\n", "--tax", "19"), {
+    stdout: "0.60\n0.60\n1.20\n",
+    stderr: "",
+    status: 0,
+  });
+  assert.deepEqual(runTotalFile("1999\n1000\n", "--tax", "19"), {
+    stdout: "23.79\n11.90\n35.69\n",
+    stderr: "",
+    status: 0,
+  });
+  assert.deepEqual(
+    withAmountsFile("1999\n", (file) => runTotal("--tax", "19", "--file", file)),
+    {
+      stdout: "23.79\n23.79\n",
+      stderr: "",
+      status: 0,
+    },
+  );
+});
+
+test("prints usage for a missing or invalid file", () => {
+  const directory = mkdtempSync(join(tmpdir(), "total-cli-"));
+  try {
+    assertUsage(runTotal("--file"));
+    assertUsage(runTotal("--file", ""));
+    assertUsage(runTotal("--file", join(directory, "missing.txt")));
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+  assertUsage(runTotalFile("150\nabc\n"));
+  assertUsage(runTotalFile("150\n\n250\n"));
+  assertUsage(runTotalFile("150\n", "--tax", "7.5"));
+  withAmountsFile("150\n", (file) => {
+    assertUsage(runTotal("150", "--file", file));
+    assertUsage(runTotal("--file", file, "--file", file));
+  });
 });
