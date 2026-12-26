@@ -1,0 +1,10 @@
+name: hears-pushes
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+jobs:
+  hears-pushes:
+    if: github.event.pull_request.draft == false
+    runs-on: no-such-runner
+    steps:
+      - run: "true"
