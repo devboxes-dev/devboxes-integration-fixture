@@ -1,0 +1,10 @@
+name: hears-ready
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+jobs:
+  hears-ready:
+    if: github.event.pull_request.draft == false
+    runs-on: no-such-runner
+    steps:
+      - run: "true"
