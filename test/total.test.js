@@ -10,6 +10,24 @@ test("totalWithTax adds a whole-percent tax rate", () => {
   assert.equal(totalWithTax(0, 19), 0);
 });
 
+test("totalWithTax subtracts a discount before tax", () => {
+  assert.equal(totalWithTax(1999, 19, 2), 2331);
+  assert.equal(totalWithTax(1999, 0, 2), 1959);
+  assert.equal(totalWithTax(1999, 19, 2.5), 2319);
+  assert.equal(totalWithTax(1999, 19, 100), 0);
+  assert.equal(totalWithTax(-1999, 19, 100), 0);
+});
+
+test("totalWithTax rounds half a cent away from zero after a discount", () => {
+  assert.equal(totalWithTax(100, 19, 50), 60);
+  assert.equal(totalWithTax(-100, 19, 50), -60);
+});
+
+test("totalWithTax taxes discounted negative amounts and keeps their sign", () => {
+  assert.equal(totalWithTax(-1999, 19, 2), -2331);
+  assert.equal(totalWithTax(-150, 19, 2.5), -174);
+});
+
 test("totalWithTax keeps thousands-sized amounts exact", () => {
   assert.equal(totalWithTax(123456789, 19), 146913579);
 });
@@ -31,6 +49,12 @@ test("totalWithTax keeps totals above the safe integer range exact", () => {
   assert.equal(typeof total, "bigint");
   assert.equal(total, 9097271247288401n);
   assert.equal(formatTotal(total), "90,972,712,472,884.01");
+});
+
+test("totalWithTax keeps discounted totals above the safe integer range exact", () => {
+  const total = totalWithTax(9007199254740991, 19, 2);
+  assert.equal(typeof total, "bigint");
+  assert.equal(total, 10504195770878944n);
 });
 
 test("totalWithTax returns a number while the total stays a safe integer", () => {

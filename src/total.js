@@ -2,13 +2,16 @@
 const maxSafe = BigInt(Number.MAX_SAFE_INTEGER);
 
 /**
- * Adds a whole-percent tax rate to an amount in whole cents, rounding half a cent away from zero.
+ * Adds a whole-percent tax rate to an amount in whole cents, after subtracting an optional
+ * whole- or half-percent discount, and rounds half a cent away from zero.
  * Returns a number while the total stays exact, or a BigInt beyond that so large totals lose no cent.
  */
-export const totalWithTax = (cents, percent) => {
-  const scaled = BigInt(cents) * BigInt(100 + percent);
+export const totalWithTax = (cents, percent, discount = 0) => {
+  const discountHalves = BigInt(Math.round(discount * 2));
+  const discounted = (200n - discountHalves) * BigInt(cents);
+  const scaled = discounted * BigInt(100 + percent);
   const sign = scaled < 0n ? -1n : 1n;
-  const rounded = (scaled * sign + 50n) / 100n;
+  const rounded = (scaled * sign + 10000n) / 20000n;
   return rounded <= maxSafe ? Number(sign * rounded) : sign * rounded;
 };
 

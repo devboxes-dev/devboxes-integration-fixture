@@ -57,6 +57,45 @@ test("prints the total with a whole-percent tax rate", () => {
   assert.deepEqual(runTotal("123456789", "--tax", "19"), { stdout: "1,469,135.79\n", stderr: "", status: 0 });
 });
 
+test("prints the total with a whole- or half-percent discount before tax", () => {
+  assert.deepEqual(runTotal("1999", "--discount", "2"), { stdout: "19.59\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("1999", "--discount", "2.5"), { stdout: "19.49\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("1999", "--discount", "2", "--tax", "19"), {
+    stdout: "23.31\n",
+    stderr: "",
+    status: 0,
+  });
+  assert.deepEqual(runTotal("1999", "--tax", "19", "--discount", "2"), {
+    stdout: "23.31\n",
+    stderr: "",
+    status: 0,
+  });
+  assert.deepEqual(runTotal("1999", "--discount", "2.5", "--tax", "19"), {
+    stdout: "23.19\n",
+    stderr: "",
+    status: 0,
+  });
+  assert.deepEqual(runTotal("1999", "--discount", "0.5"), { stdout: "19.89\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("1999", "--discount", "100", "--tax", "19"), {
+    stdout: "0.00\n",
+    stderr: "",
+    status: 0,
+  });
+});
+
+test("prints the total with a discount for negative amounts", () => {
+  assert.deepEqual(runTotal("-1999", "--discount", "2", "--tax", "19"), {
+    stdout: "-23.31\n",
+    stderr: "",
+    status: 0,
+  });
+  assert.deepEqual(runTotal("-1999", "--discount", "100", "--tax", "19"), {
+    stdout: "0.00\n",
+    stderr: "",
+    status: 0,
+  });
+});
+
 test("prints the total with tax for negative amounts", () => {
   assert.deepEqual(runTotal("-150", "--tax", "19"), { stdout: "-1.79\n", stderr: "", status: 0 });
   assert.deepEqual(runTotal("-1999", "--tax", "19"), { stdout: "-23.79\n", stderr: "", status: 0 });
@@ -104,4 +143,16 @@ test("prints usage for a missing or invalid tax rate", () => {
   assertUsage(runTotal("150", "foo"));
   assertUsage(runTotal("--tax", "19"));
   assertUsage(runTotal("150", "--tax", "19", "--tax", "5"));
+});
+
+test("prints usage for a missing or invalid discount rate", () => {
+  assertUsage(runTotal("150", "--discount"));
+  assertUsage(runTotal("150", "--discount", "abc"));
+  assertUsage(runTotal("150", "--discount", ""));
+  assertUsage(runTotal("150", "--discount", "2.25"));
+  assertUsage(runTotal("150", "--discount", "-2"));
+  assertUsage(runTotal("150", "--discount", "101"));
+  assertUsage(runTotal("150", "--discount=2"));
+  assertUsage(runTotal("150", "--discount", "2", "extra"));
+  assertUsage(runTotal("150", "--discount", "2", "--discount", "5"));
 });
