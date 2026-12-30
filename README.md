@@ -15,9 +15,11 @@ node bin/total.js 123456789      # prints 1,234,567.89
 node bin/total.js 150 200 50     # prints 4.00
 node bin/total.js 1000 999 --tax 19  # prints 23.79
 node bin/total.js 123456789 --german  # prints 1.234.567,89
+node bin/total.js --file amounts.txt  # reads one amount per line from amounts.txt
+node bin/total.js 100 --file amounts.txt --tax 19  # file amounts mix with typed ones
 ```
 
-Amounts must be whole cents. With several amounts, the tool adds them up and prints their total. Add a tax rate with `--tax` and a whole, non-negative percent: the rate is added to the sum of the amounts and the total is rounded to the cent, with half a cent rounding away from zero. Add `--german` to print the total the German way, with a period as the thousands separator and a comma as the decimal separator. Run it without an amount, or with something that is not a whole number — including a fractional amount such as `1.5` — or with a missing or invalid `--tax` rate, and it prints how to use it and exits with a non-zero status.
+Amounts must be whole cents. With several amounts, the tool adds them up and prints their total. Add a tax rate with `--tax` and a whole, non-negative percent: the rate is added to the sum of the amounts and the total is rounded to the cent, with half a cent rounding away from zero. Add `--german` to print the total the German way, with a period as the thousands separator and a comma as the decimal separator. Add `--file` and a path to read more amounts from a text file that holds one amount in cents per line: blank lines are skipped, the option can be given more than once, and its amounts are added to any typed on the command line. A file that cannot be read, or a line that is not a whole number of cents, fails with a message naming the file and line rather than being miscounted. Run it without an amount, or with something that is not a whole number — including a fractional amount such as `1.5` — or with a missing or invalid `--tax` rate, and it prints how to use it and exits with a non-zero status.
 
 ## Sum page
 
