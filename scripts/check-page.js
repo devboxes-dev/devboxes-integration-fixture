@@ -60,7 +60,8 @@ try {
   assert.equal(await first.inputValue(), "");
   assert.equal(await second.inputValue(), "");
   assert.match(await sum.textContent(), /Enter two numbers/);
-  console.log("Reset empties both inputs and the result.");
+  assert.equal(await first.evaluate((element) => element === document.activeElement), true, "Reset focuses the first field");
+  console.log("Reset empties both inputs and the result, then focuses the first field.");
 
   const difference = page.locator("#difference");
   const subtract = page.locator("#subtract");

@@ -71,11 +71,12 @@ const swapNumbers = () => {
   updateSum();
 };
 
-/** Empties both inputs and the results, showing the hints again. */
+/** Empties both inputs and the results, showing the hints again, then puts the cursor back in the first field. */
 const resetSum = () => {
   first.value = "";
   second.value = "";
   updateSum();
+  first.focus();
 };
 
 first.addEventListener("input", updateSum);
