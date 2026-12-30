@@ -49,6 +49,33 @@ test("prints the formatted total for a number of cents", () => {
   assert.deepEqual(runTotal("123456789"), { stdout: "1,234,567.89\n", stderr: "", status: 0 });
 });
 
+test("prints the formatted total the German way with --german", () => {
+  assert.deepEqual(runTotal("150", "--german"), { stdout: "1,50\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("-150", "--german"), { stdout: "-1,50\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("0", "--german"), { stdout: "0,00\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("12345", "--german"), { stdout: "123,45\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("123456789", "--german"), { stdout: "1.234.567,89\n", stderr: "", status: 0 });
+});
+
+test("prints the total with tax the German way with --tax and --german", () => {
+  assert.deepEqual(runTotal("1999", "--tax", "19", "--german"), { stdout: "23,79\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("123456789", "--tax", "19", "--german"), {
+    stdout: "1.469.135,79\n",
+    stderr: "",
+    status: 0,
+  });
+  assert.deepEqual(runTotal("-1999", "--tax", "19", "--german"), { stdout: "-23,79\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("150", "--german", "--tax", "25"), { stdout: "1,88\n", stderr: "", status: 0 });
+});
+
+test("prints large taxed totals exactly the German way", () => {
+  assert.deepEqual(runTotal("9007199254740991", "--tax", "1", "--german"), {
+    stdout: "90.972.712.472.884,01\n",
+    stderr: "",
+    status: 0,
+  });
+});
+
 test("prints the total with a whole-percent tax rate", () => {
   assert.deepEqual(runTotal("1999", "--tax", "19"), { stdout: "23.79\n", stderr: "", status: 0 });
   assert.deepEqual(runTotal("1000", "--tax", "25"), { stdout: "12.50\n", stderr: "", status: 0 });
@@ -103,5 +130,10 @@ test("prints usage for a missing or invalid tax rate", () => {
   assertUsage(runTotal("150", "--tax", "19", "extra"));
   assertUsage(runTotal("150", "foo"));
   assertUsage(runTotal("--tax", "19"));
+  assertUsage(runTotal("--german"));
   assertUsage(runTotal("150", "--tax", "19", "--tax", "5"));
+  assertUsage(runTotal("150", "--tax", "0", "--tax", "25"));
+  assertUsage(runTotal("150", "--german", "extra"));
+  assertUsage(runTotal("150", "--german", "--tax"));
+  assertUsage(runTotal("150", "--german", "--tax", "abc"));
 });
