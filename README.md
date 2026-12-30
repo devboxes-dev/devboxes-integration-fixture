@@ -13,9 +13,10 @@ node bin/total.js 150            # prints 1.50
 node bin/total.js -150           # prints -1.50
 node bin/total.js 123456789      # prints 1,234,567.89
 node bin/total.js 1999 --tax 19  # prints 23.79
+node bin/total.js 123456789 --german  # prints 1.234.567,89
 ```
 
-Amounts must be whole cents. Add a tax rate with `--tax` and a whole, non-negative percent: the rate is added to the amount and the total is rounded to the cent, with half a cent rounding away from zero. Run it without an amount, or with something that is not a whole number — including a fractional amount such as `1.5` — or with a missing or invalid `--tax` rate, and it prints how to use it and exits with a non-zero status. Pass `--help` to print how to use it and exit with status 0.
+Amounts must be whole cents. Add a tax rate with `--tax` and a whole, non-negative percent: the rate is added to the amount and the total is rounded to the cent, with half a cent rounding away from zero. Add `--german` to print the total the German way, with a period as the thousands separator and a comma as the decimal separator. Run it without an amount, or with something that is not a whole number — including a fractional amount such as `1.5` — or with a missing or invalid `--tax` rate, and it prints how to use it and exits with a non-zero status. Pass `--help` to print how to use it and exit with status 0.
 
 ## Sum page
 
@@ -27,7 +28,7 @@ npm start        # prints http://localhost:3000
 
 Open the printed URL, such as `http://localhost:3000`, in a browser — the page works in any modern browser.
 
-Type a number into each field and the sum appears below them as you type. Decimals and negative numbers work, such as `2.5` and `-1`. Select Reset to empty both fields and the sum, or Swap to exchange the two numbers. Select Subtract to see the first number minus the second, Multiply to see the first number times the second, Divide to see the first number divided by the second, Modulo to see the remainder of the first number divided by the second, or Power to see the first number raised to the power of the second. Set `PORT` to use another port, such as `PORT=8080 npm start`.
+Type a number into each field and the sum appears below them as you type. Decimals and negative numbers work, such as `2.5` and `-1`. Select Reset to empty both fields and the sum and put the cursor back in the first field, or Swap to exchange the two numbers. Select Subtract to see the first number minus the second, Multiply to see the first number times the second, Divide to see the first number divided by the second, Modulo to see the remainder of the first number divided by the second, or Power to see the first number raised to the power of the second. Set `PORT` to use another port, such as `PORT=8080 npm start`.
 
 ## Tests and lint
 

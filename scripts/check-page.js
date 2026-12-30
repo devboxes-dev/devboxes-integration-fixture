@@ -60,7 +60,8 @@ try {
   assert.equal(await first.inputValue(), "");
   assert.equal(await second.inputValue(), "");
   assert.match(await sum.textContent(), /Enter two numbers/);
-  console.log("Reset empties both inputs and the result.");
+  assert.equal(await first.evaluate((element) => element === document.activeElement), true, "Reset focuses the first field");
+  console.log("Reset empties both inputs and the result, then focuses the first field.");
 
   const difference = page.locator("#difference");
   const subtract = page.locator("#subtract");
@@ -157,8 +158,8 @@ try {
   await first.fill("7");
   await second.fill("0");
   await divide.click();
-  assert.match(await quotient.textContent(), /Enter two numbers/, "dividing by zero shows the hint");
-  console.log("Dividing by zero shows the hint.");
+  assert.match(await quotient.textContent(), /can't divide by zero/, "dividing by zero shows the error");
+  console.log("Dividing by zero shows the error.");
 
   await first.fill("7");
   await second.fill("2");

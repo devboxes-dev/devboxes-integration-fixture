@@ -61,12 +61,15 @@ export const productText = (first, second) => {
   return formatSum(product);
 };
 
-/** Divides the first numeric input by the second as display text, or returns "" while an input is invalid or the quotient is not finite. */
+/** Divides the first numeric input by the second as display text, tells the user dividing by zero is impossible when the second input is zero, or returns "" while an input is invalid or the quotient is not finite. */
 export const quotientText = (first, second) => {
   const left = String(first).trim();
   const right = String(second).trim();
   if (!isNumber(left) || !isNumber(right)) {
     return "";
+  }
+  if (Number(right) === 0) {
+    return "You can't divide by zero.";
   }
   const quotient = divide(left, right);
   if (!Number.isFinite(quotient)) {

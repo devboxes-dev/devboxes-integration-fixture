@@ -126,10 +126,15 @@ test("quotientText keeps tiny quotients instead of rounding them down to zero", 
   assert.equal(quotientText("0.0000000000001", "1"), "1e-13");
 });
 
-test("quotientText shows the hint when the quotient is not finite", () => {
-  assert.equal(quotientText("1", "0"), "");
-  assert.equal(quotientText("0", "0"), "");
-  assert.equal(quotientText("-1", "0"), "");
+test("quotientText tells the user dividing by zero is impossible", () => {
+  assert.equal(quotientText("1", "0"), "You can't divide by zero.");
+  assert.equal(quotientText("0", "0"), "You can't divide by zero.");
+  assert.equal(quotientText("-1", "0"), "You can't divide by zero.");
+  assert.equal(quotientText("7", "-0"), "You can't divide by zero.");
+  assert.equal(quotientText("7", " 0 "), "You can't divide by zero.");
+});
+
+test("quotientText shows the hint when the quotient is too large", () => {
   assert.equal(quotientText("1e308", "1e-308"), "");
 });
 
