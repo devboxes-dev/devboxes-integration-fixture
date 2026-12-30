@@ -79,3 +79,21 @@ test("formatTotal groups thousands in positive amounts", () => {
 test("formatTotal groups thousands in negative amounts", () => {
   assert.equal(formatTotal(-123456789), "-1,234,567.89");
 });
+
+test("formatTotal formats amounts the German way", () => {
+  assert.equal(formatTotal(150, true), "1,50");
+  assert.equal(formatTotal(0, true), "0,00");
+  assert.equal(formatTotal(5, true), "0,05");
+  assert.equal(formatTotal(12345, true), "123,45");
+  assert.equal(formatTotal(123456789, true), "1.234.567,89");
+  assert.equal(formatTotal(-123456789, true), "-1.234.567,89");
+});
+
+test("formatTotal formats BigInt totals the German way", () => {
+  const total = totalWithTax(9007199254740991, 1);
+  assert.equal(formatTotal(total, true), "90.972.712.472.884,01");
+});
+
+test("formatTotal stays English without the flag", () => {
+  assert.equal(formatTotal(123456789, false), "1,234,567.89");
+});

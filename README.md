@@ -13,9 +13,10 @@ node bin/total.js 150            # prints 1.50
 node bin/total.js -150           # prints -1.50
 node bin/total.js 123456789      # prints 1,234,567.89
 node bin/total.js 1999 --tax 19  # prints 23.79
+node bin/total.js 123456789 --german  # prints 1.234.567,89
 ```
 
-Amounts must be whole cents. Add a tax rate with `--tax` and a whole, non-negative percent: the rate is added to the amount and the total is rounded to the cent, with half a cent rounding away from zero. Run it without an amount, or with something that is not a whole number — including a fractional amount such as `1.5` — or with a missing or invalid `--tax` rate, and it prints how to use it and exits with a non-zero status.
+Amounts must be whole cents. Add a tax rate with `--tax` and a whole, non-negative percent: the rate is added to the amount and the total is rounded to the cent, with half a cent rounding away from zero. Add `--german` to print the total the German way, with a period as the thousands separator and a comma as the decimal separator. Run it without an amount, or with something that is not a whole number — including a fractional amount such as `1.5` — or with a missing or invalid `--tax` rate, and it prints how to use it and exits with a non-zero status.
 
 ## Sum page
 
