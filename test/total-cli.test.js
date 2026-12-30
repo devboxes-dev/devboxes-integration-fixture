@@ -41,6 +41,36 @@ test("prints usage for a fractional amount", () => {
   assertUsage(runTotal("2.25"));
 });
 
+test("prints the formatted total for several amounts", () => {
+  assert.deepEqual(runTotal("150", "200", "50"), { stdout: "4.00\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("100", "200"), { stdout: "3.00\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("150", "-200"), { stdout: "-0.50\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("123456789", "1"), { stdout: "1,234,567.90\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("150", "200", "--german"), { stdout: "3,50\n", stderr: "", status: 0 });
+});
+
+test("adds the tax once on the sum of several amounts", () => {
+  assert.deepEqual(runTotal("1000", "999", "--tax", "19"), { stdout: "23.79\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("1000", "999", "--tax", "19", "--german"), { stdout: "23,79\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("100", "200", "300", "--tax", "25"), { stdout: "7.50\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("150", "200", "--tax", "0"), { stdout: "3.50\n", stderr: "", status: 0 });
+});
+
+test("keeps the sum of large amounts exact", () => {
+  assert.deepEqual(runTotal("9007199254740991", "9007199254740991", "--tax", "1"), {
+    stdout: "181,945,424,945,768.02\n",
+    stderr: "",
+    status: 0,
+  });
+});
+
+test("prints usage for an amount that is not a whole number among several", () => {
+  assertUsage(runTotal("150", "abc"));
+  assertUsage(runTotal("150", "1.5"));
+  assertUsage(runTotal("1.5", "150"));
+  assertUsage(runTotal("150", "--tax", "19", "2.5"));
+});
+
 test("prints the formatted total for a number of cents", () => {
   assert.deepEqual(runTotal("150"), { stdout: "1.50\n", stderr: "", status: 0 });
   assert.deepEqual(runTotal("-150"), { stdout: "-1.50\n", stderr: "", status: 0 });

@@ -11,12 +11,12 @@ const wholeNumber = (text) => {
 };
 
 /**
- * Reads the options after the amount: "--tax" takes a whole, non-negative percent and
- * "--german" formats the total the German way. Returns { percent, german, taxSeen }, or
- * undefined when the arguments are malformed.
+ * Reads the amounts and the options between them: every whole number is an amount in cents,
+ * "--tax" takes a whole, non-negative percent and "--german" formats the total the German way.
+ * Returns { amounts, percent, german }, or undefined when the arguments are malformed.
  */
-const parseOptions = (args) => {
-  const options = { percent: 0, german: false, taxSeen: false };
+const parseArguments = (args) => {
+  const options = { amounts: [], percent: 0, german: false, taxSeen: false };
   const rest = [...args];
   while (rest.length > 0) {
     const flag = rest.shift();
@@ -30,22 +30,25 @@ const parseOptions = (args) => {
       options.percent = percent;
       options.taxSeen = true;
     } else {
-      return undefined;
+      const cents = wholeNumber(flag);
+      if (cents === undefined) {
+        return undefined;
+      }
+      options.amounts.push(cents);
     }
   }
   return options;
 };
 
-const [argument, ...rest] = process.argv.slice(2);
-const cents = wholeNumber(argument);
-const options = cents === undefined ? undefined : parseOptions(rest);
+const options = parseArguments(process.argv.slice(2));
 
-if (cents === undefined || options === undefined) {
-  console.error("Usage: bin/total.js <amount-in-cents> [--tax <percent>] [--german]");
-  console.error('Prints the amount in cents as a decimal total, such as "150" as "1.50".');
-  console.error('Adds an optional whole-percent tax rate, such as "--tax 19" for 19%, rounded to the cent.');
+if (options === undefined || options.amounts.length === 0) {
+  console.error("Usage: bin/total.js <amount-in-cents>... [--tax <percent>] [--german]");
+  console.error('Prints the sum of each amount in cents as a decimal total, such as "150 200 50" as "4.00".');
+  console.error('Adds an optional whole-percent tax rate on the sum, such as "--tax 19" for 19%, rounded to the cent.');
   console.error('Formats the total the German way with "--german", such as "123456789" as "1.234.567,89".');
   process.exitCode = 1;
 } else {
+  const cents = options.amounts.reduce((sum, amount) => sum + BigInt(amount), 0n);
   console.log(formatTotal(totalWithTax(cents, options.percent), options.german));
 }
