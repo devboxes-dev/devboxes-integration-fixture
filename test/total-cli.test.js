@@ -132,6 +132,7 @@ test("prints usage for a missing or invalid tax rate", () => {
   assertUsage(runTotal("--tax", "19"));
   assertUsage(runTotal("--german"));
   assertUsage(runTotal("150", "--tax", "19", "--tax", "5"));
+  assertUsage(runTotal("150", "--tax", "0", "--tax", "25"));
   assertUsage(runTotal("150", "--german", "extra"));
   assertUsage(runTotal("150", "--german", "--tax"));
   assertUsage(runTotal("150", "--german", "--tax", "abc"));

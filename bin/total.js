@@ -12,22 +12,23 @@ const wholeNumber = (text) => {
 
 /**
  * Reads the options after the amount: "--tax" takes a whole, non-negative percent and
- * "--german" formats the total the German way. Returns { percent, german }, or undefined
- * when the arguments are malformed.
+ * "--german" formats the total the German way. Returns { percent, german, taxSeen }, or
+ * undefined when the arguments are malformed.
  */
 const parseOptions = (args) => {
-  const options = { percent: 0, german: false };
+  const options = { percent: 0, german: false, taxSeen: false };
   const rest = [...args];
   while (rest.length > 0) {
     const flag = rest.shift();
     if (flag === "--german") {
       options.german = true;
-    } else if (flag === "--tax" && options.percent === 0) {
+    } else if (flag === "--tax" && !options.taxSeen) {
       const percent = wholeNumber(rest.shift());
       if (percent === undefined || percent < 0) {
         return undefined;
       }
       options.percent = percent;
+      options.taxSeen = true;
     } else {
       return undefined;
     }
