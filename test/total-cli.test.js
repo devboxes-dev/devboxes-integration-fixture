@@ -1,9 +1,21 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const cli = fileURLToPath(new URL("../bin/total.js", import.meta.url));
+
+/** Writes lines to a file in a temporary directory for --file tests. */
+const amountsDir = mkdtempSync(join(tmpdir(), "total-cli-"));
+const amountsFile = (name, lines) => {
+  const path = join(amountsDir, name);
+  writeFileSync(path, lines);
+  return path;
+};
+process.on("exit", () => rmSync(amountsDir, { recursive: true, force: true }));
 
 /** Runs the command-line tool and captures how it exited. */
 const runTotal = (...args) => {
@@ -166,4 +178,70 @@ test("prints usage for a missing or invalid tax rate", () => {
   assertUsage(runTotal("150", "--german", "extra"));
   assertUsage(runTotal("150", "--german", "--tax"));
   assertUsage(runTotal("150", "--german", "--tax", "abc"));
+});
+
+test("reads amounts from a file with one amount per line", () => {
+  const file = amountsFile("amounts.txt", "150\n200\n50\n");
+  assert.deepEqual(runTotal("--file", file), { stdout: "4.00\n", stderr: "", status: 0 });
+});
+
+test("skips blank lines in an amounts file", () => {
+  const file = amountsFile("blanks.txt", "\n150\n   \n200\n\n\n50\n");
+  assert.deepEqual(runTotal("--file", file), { stdout: "4.00\n", stderr: "", status: 0 });
+});
+
+test("adds file amounts to the ones on the command line", () => {
+  const file = amountsFile("more.txt", "50\n-100\n");
+  assert.deepEqual(runTotal("150", "--file", file, "200"), { stdout: "3.00\n", stderr: "", status: 0 });
+});
+
+test("applies --tax and --german to amounts from a file", () => {
+  const file = amountsFile("taxed.txt", "1000\n999\n");
+  assert.deepEqual(runTotal("--file", file, "--tax", "19"), { stdout: "23.79\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("--file", file, "--tax", "19", "--german"), {
+    stdout: "23,79\n",
+    stderr: "",
+    status: 0,
+  });
+});
+
+test("reads amounts from more than one file", () => {
+  const first = amountsFile("first.txt", "100\n");
+  const second = amountsFile("second.txt", "200\n50\n");
+  assert.deepEqual(runTotal("--file", first, "--file", second), { stdout: "3.50\n", stderr: "", status: 0 });
+});
+
+test("reports a malformed line instead of miscounting it", () => {
+  const file = amountsFile("malformed.txt", "150\nabc\n200\n");
+  const { stdout, stderr, status } = runTotal("--file", file);
+  assert.equal(status, 1);
+  assert.equal(stdout, "");
+  assert.match(stderr, /line 2/);
+  assert.match(stderr, /abc/);
+  assert.match(stderr, /^bin\/total\.js: /);
+  assert.match(stderr, /Usage: .*total\.js <amount-in-cents>/);
+});
+
+test("reports a fractional line in an amounts file", () => {
+  const file = amountsFile("fractional.txt", "150\n1.5\n");
+  const { stdout, stderr, status } = runTotal("--file", file);
+  assert.equal(status, 1);
+  assert.equal(stdout, "");
+  assert.match(stderr, /line 2/);
+});
+
+test("reports an amounts file that cannot be read", () => {
+  const missing = join(amountsDir, "missing.txt");
+  const { stdout, stderr, status } = runTotal("--file", missing);
+  assert.equal(status, 1);
+  assert.equal(stdout, "");
+  assert.match(stderr, /cannot read/);
+  assert.match(stderr, /missing\.txt/);
+  assert.match(stderr, /Usage: .*total\.js <amount-in-cents>/);
+});
+
+test("prints usage for --file without a path or with no amounts", () => {
+  assertUsage(runTotal("--file"));
+  const empty = amountsFile("empty.txt", "\n  \n");
+  assertUsage(runTotal("--file", empty));
 });
