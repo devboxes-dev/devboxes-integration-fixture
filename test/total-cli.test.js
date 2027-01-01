@@ -50,15 +50,19 @@ test("prints the formatted total for several amounts", () => {
 });
 
 test("adds the tax once on the sum of several amounts", () => {
-  assert.deepEqual(runTotal("1000", "999", "--tax", "19"), { stdout: "23.79\n", stderr: "", status: 0 });
-  assert.deepEqual(runTotal("1000", "999", "--tax", "19", "--german"), { stdout: "23,79\n", stderr: "", status: 0 });
-  assert.deepEqual(runTotal("100", "200", "300", "--tax", "25"), { stdout: "7.50\n", stderr: "", status: 0 });
-  assert.deepEqual(runTotal("150", "200", "--tax", "0"), { stdout: "3.50\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("1000", "999", "--tax", "19"), { stdout: "23.79\n3.80\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("1000", "999", "--tax", "19", "--german"), {
+    stdout: "23,79\n3,80\n",
+    stderr: "",
+    status: 0,
+  });
+  assert.deepEqual(runTotal("100", "200", "300", "--tax", "25"), { stdout: "7.50\n1.50\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("150", "200", "--tax", "0"), { stdout: "3.50\n0.00\n", stderr: "", status: 0 });
 });
 
 test("keeps the sum of large amounts exact", () => {
   assert.deepEqual(runTotal("9007199254740991", "9007199254740991", "--tax", "1"), {
-    stdout: "181,945,424,945,768.02\n",
+    stdout: "181,945,424,945,768.02\n1,801,439,850,948.20\n",
     stderr: "",
     status: 0,
   });
@@ -88,50 +92,66 @@ test("prints the formatted total the German way with --german", () => {
 });
 
 test("prints the total with tax the German way with --tax and --german", () => {
-  assert.deepEqual(runTotal("1999", "--tax", "19", "--german"), { stdout: "23,79\n", stderr: "", status: 0 });
-  assert.deepEqual(runTotal("123456789", "--tax", "19", "--german"), {
-    stdout: "1.469.135,79\n",
+  assert.deepEqual(runTotal("1999", "--tax", "19", "--german"), {
+    stdout: "23,79\n3,80\n",
     stderr: "",
     status: 0,
   });
-  assert.deepEqual(runTotal("-1999", "--tax", "19", "--german"), { stdout: "-23,79\n", stderr: "", status: 0 });
-  assert.deepEqual(runTotal("150", "--german", "--tax", "25"), { stdout: "1,88\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("123456789", "--tax", "19", "--german"), {
+    stdout: "1.469.135,79\n234.567,90\n",
+    stderr: "",
+    status: 0,
+  });
+  assert.deepEqual(runTotal("-1999", "--tax", "19", "--german"), {
+    stdout: "-23,79\n-3,80\n",
+    stderr: "",
+    status: 0,
+  });
+  assert.deepEqual(runTotal("150", "--german", "--tax", "25"), {
+    stdout: "1,88\n0,38\n",
+    stderr: "",
+    status: 0,
+  });
 });
 
 test("prints large taxed totals exactly the German way", () => {
   assert.deepEqual(runTotal("9007199254740991", "--tax", "1", "--german"), {
-    stdout: "90.972.712.472.884,01\n",
+    stdout: "90.972.712.472.884,01\n900.719.925.474,10\n",
     stderr: "",
     status: 0,
   });
 });
 
 test("prints the total with a whole-percent tax rate", () => {
-  assert.deepEqual(runTotal("1999", "--tax", "19"), { stdout: "23.79\n", stderr: "", status: 0 });
-  assert.deepEqual(runTotal("1000", "--tax", "25"), { stdout: "12.50\n", stderr: "", status: 0 });
-  assert.deepEqual(runTotal("1999", "--tax", "100"), { stdout: "39.98\n", stderr: "", status: 0 });
-  assert.deepEqual(runTotal("150", "--tax", "0"), { stdout: "1.50\n", stderr: "", status: 0 });
-  assert.deepEqual(runTotal("123456789", "--tax", "19"), { stdout: "1,469,135.79\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("1999", "--tax", "19"), { stdout: "23.79\n3.80\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("1000", "--tax", "25"), { stdout: "12.50\n2.50\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("1999", "--tax", "100"), { stdout: "39.98\n19.99\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("150", "--tax", "0"), { stdout: "1.50\n0.00\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("123456789", "--tax", "19"), {
+    stdout: "1,469,135.79\n234,567.90\n",
+    stderr: "",
+    status: 0,
+  });
 });
 
 test("prints the total with tax for negative amounts", () => {
-  assert.deepEqual(runTotal("-150", "--tax", "19"), { stdout: "-1.79\n", stderr: "", status: 0 });
-  assert.deepEqual(runTotal("-1999", "--tax", "19"), { stdout: "-23.79\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("-150", "--tax", "19"), { stdout: "-1.79\n-0.29\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("-1999", "--tax", "19"), { stdout: "-23.79\n-3.80\n", stderr: "", status: 0 });
 });
 
 test("rounds half a cent away from zero", () => {
-  assert.deepEqual(runTotal("50", "--tax", "19"), { stdout: "0.60\n", stderr: "", status: 0 });
-  assert.deepEqual(runTotal("5", "--tax", "19"), { stdout: "0.06\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("50", "--tax", "19"), { stdout: "0.60\n0.10\n", stderr: "", status: 0 });
+  assert.deepEqual(runTotal("5", "--tax", "19"), { stdout: "0.06\n0.01\n", stderr: "", status: 0 });
 });
 
 test("prints large taxed totals exactly", () => {
   assert.deepEqual(runTotal("9007199254740991", "--tax", "1"), {
-    stdout: "90,972,712,472,884.01\n",
+    stdout: "90,972,712,472,884.01\n900,719,925,474.10\n",
     stderr: "",
     status: 0,
   });
   assert.deepEqual(runTotal("-9007199254740991", "--tax", "1"), {
-    stdout: "-90,972,712,472,884.01\n",
+    stdout: "-90,972,712,472,884.01\n-900,719,925,474.10\n",
     stderr: "",
     status: 0,
   });
@@ -142,12 +162,12 @@ test("prints absurd tax rates as a decimal total", () => {
     const result = runTotal(amount, "--tax", "1e300");
     assert.equal(result.status, 0);
     assert.equal(result.stderr, "");
-    assert.match(result.stdout, /^-?\d{1,3}(,\d{3})*\.\d{2}\n$/);
+    assert.match(result.stdout, /^-?\d{1,3}(,\d{3})*\.\d{2}\n-?\d{1,3}(,\d{3})*\.\d{2}\n$/);
   }
   const longRate = runTotal("150", "--tax", "999999999999999999999");
   assert.equal(longRate.status, 0);
   assert.equal(longRate.stderr, "");
-  assert.match(longRate.stdout, /^\d{1,3}(,\d{3})*\.\d{2}\n$/);
+  assert.match(longRate.stdout, /^\d{1,3}(,\d{3})*\.\d{2}\n\d{1,3}(,\d{3})*\.\d{2}\n$/);
 });
 
 test("prints usage for a missing or invalid tax rate", () => {
